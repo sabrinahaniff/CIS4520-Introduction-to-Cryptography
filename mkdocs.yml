@@ -1,46 +1,56 @@
-site_name: CIS*4520 - Introduction to Cryptography
-site_description: Cryptography notes from the University of Guelph
+site_name: CIS*4520 Cryptography Notes
+site_description: Study notes for CIS*4520 Introduction to Cryptography at the University of Guelph, with worked examples and calculators for checking your working.
 site_author: Sabrina Haniff
-site_url: https://sabrinahaniff.github.io/CIS4520-Notes/
+site_url: https://sabrinahaniff.github.io/CIS4520-Introduction-to-Cryptography/
+repo_url: https://github.com/sabrinahaniff/CIS4520-Introduction-to-Cryptography
+repo_name: Source on GitHub
+edit_uri: edit/main/docs/
+copyright: Notes by Sabrina Haniff. Free to use, share and improve.
 
 theme:
   name: material
-  font:
-    text: Inter
-    code: JetBrains Mono
+  custom_dir: overrides
+  language: en
+  font: false # fonts are loaded in stylesheets/extra.css
+  icon:
+    repo: material/github
   palette:
-    - scheme: default
-      primary: deep purple
-      accent: purple
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
       toggle:
         icon: material/weather-night
         name: Switch to dark mode
-    - scheme: slate
-      primary: deep purple
-      accent: purple
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
       toggle:
         icon: material/weather-sunny
         name: Switch to light mode
   features:
-    - navigation.tabs
     - navigation.sections
+    - navigation.footer
     - navigation.top
-    - navigation.indexes
+    - navigation.tracking
     - search.highlight
     - search.suggest
-    - search.share
     - content.code.copy
-    - content.code.annotate
     - toc.follow
 
 plugins:
   - search
+
+extra:
+  generator: false
 
 markdown_extensions:
   - pymdownx.arithmatex:
       generic: true
   - pymdownx.highlight:
       anchor_linenums: true
+  - pymdownx.inlinehilite
   - pymdownx.superfences:
       custom_fences:
         - name: mermaid
@@ -59,14 +69,15 @@ markdown_extensions:
       permalink: true
 
 extra_javascript:
+  - javascripts/mathjax.js
   - https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js
-  - https://unpkg.com/mermaid@10/dist/mermaid.min.js
+  - javascripts/tools.js
 
 extra_css:
   - stylesheets/extra.css
 
 nav:
-  - Home: README.md
+  - Home: index.md
   - Foundations:
     - Matrix Algebra: matrix-algebra.md
     - Modular Arithmetic & GCD: modular-arithmetic.md
@@ -77,5 +88,11 @@ nav:
   - Public Key Cryptography:
     - RSA Encryption: rsa.md
     - Diffie-Hellman & Key Exchange: diffie-hellman.md
-  - Hash Functions: hash-functions.md
-  - Digital Signatures: signatures.md
+  - Integrity & Authentication:
+    - Hash Functions: hash-functions.md
+    - Digital Signatures: signatures.md
+  - Exam Sheet: exam-sheet.md
+
+validation:
+  links:
+    anchors: warn

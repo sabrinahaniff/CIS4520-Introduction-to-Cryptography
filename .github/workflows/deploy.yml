@@ -18,10 +18,15 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.x'
+          cache: pip
 
       - name: Install MkDocs and dependencies
+        run: pip install -r requirements.txt
+
+      - name: Configure Git for the deploy commit
         run: |
-          pip install mkdocs-material
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
       - name: Deploy to GitHub Pages
-        run: mkdocs gh-deploy --force
+        run: mkdocs gh-deploy --force --strict

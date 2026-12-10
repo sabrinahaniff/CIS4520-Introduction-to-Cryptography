@@ -1,4 +1,7 @@
-# Key Exchange & Diffie-Hellman
+# Key Exchange & Diffie-Hellman { data-unit="6" }
+
+Read first: [Modular Arithmetic](modular-arithmetic.md) and [RSA](rsa.md).
+{ .prereq }
 
 ## The Key Distribution Problem
 
@@ -51,12 +54,13 @@ These can be public and reused.
 ### The Protocol
 
 ```mermaid
+%%{init: {"fontFamily": "Arial, Helvetica, sans-serif", "themeVariables": {"actorLineColor": "#8f98a6"}, "sequence": {"actorFontFamily": "Arial, Helvetica, sans-serif", "noteFontFamily": "Arial, Helvetica, sans-serif", "messageFontFamily": "Arial, Helvetica, sans-serif"}}}%%
 sequenceDiagram
     participant A as Alice
     participant B as Bob
     participant E as Eve (passive attacker)
 
-    Note over A,B: Publicly agree on prime p and generator g
+    Note over A,B: Agree on public p and g
     Note over E: Eve sees p and g - that's fine
 
     A->>A: Choose secret a
@@ -75,9 +79,11 @@ sequenceDiagram
 ```
 
 **Alice computes:**
+
 $$K = B^a \bmod p = (g^b)^a = g^{ab} \bmod p$$
 
 **Bob computes:**
+
 $$K = A^b \bmod p = (g^a)^b = g^{ab} \bmod p$$
 
 **Result:** Both have $K = g^{ab} \bmod p$ (the shared secret!)
@@ -100,18 +106,24 @@ $$K = A^b \bmod p = (g^a)^b = g^{ab} \bmod p$$
 **Bob:**
 
 - Secret: $b = 15$
-- Compute: $B = 5^{15} \bmod 23 = 8$
-- Send: $B = 8$
+- Compute: $B = 5^{15} \bmod 23 = 19$
+- Send: $B = 19$
 
 **Alice computes shared secret:**
 
-$$K = B^a = 8^6 \bmod 23 = 2$$
+$$K = B^a = 19^6 \bmod 23 = 2$$
 
 **Bob computes shared secret:**
 
 $$K = A^b = 8^{15} \bmod 23 = 2$$
 
 **Shared secret:** $K = 2$ ✓
+
+Both equal $5^{6 \times 15} = 5^{90} \bmod 23$. Since $5^{22} \equiv 1$ (Fermat) and $90 = 4 \times 22 + 2$, that's $5^2 = 25 \equiv 2$.
+
+### Try It: Toy Diffie-Hellman { #try-dh }
+
+<div class="pad" data-tool="dh"></div>
 
 ---
 
@@ -135,7 +147,9 @@ This is the **discrete logarithm problem**: computationally hard for large $p$.
 
 ### Computational Diffie-Hellman (CDH)
 
-**Even harder:** Given $g, g^a, g^b$, compute $g^{ab}$ without knowing $a$ or $b$.
+Given $g, g^a, g^b$, compute $g^{ab}$ without knowing $a$ or $b$.
+
+This is what Eve actually has to do. It is **no harder** than the discrete log: if Eve could solve discrete logs she'd get $a$ and compute $B^a$ directly. Nobody knows a way to solve CDH *without* solving discrete logs, so in practice the two are believed to be equally hard.
 
 **Security assumption:** CDH is hard.
 
@@ -173,13 +187,14 @@ Uses elliptic curve points instead of modular exponentiation.
 
 ### 3. Post-Quantum Key Exchange
 
-**Problem:** Quantum computers can break DH!
+**Problem:** Quantum computers can break DH! (Shor's algorithm solves discrete logs, including on elliptic curves.)
 
-**Solutions:**
+**Solutions:** key encapsulation mechanisms (KEMs) built on different hard problems:
 
-- Lattice-based (e.g., Kyber)
-- Code-based
-- Hash-based
+- **Lattice-based:** ML-KEM (formerly Kyber), standardised by NIST as FIPS 203 in 2024
+- **Code-based:** HQC, selected by NIST in 2025 as a backup that relies on different maths
+
+**In use today:** browsers and TLS libraries run a **hybrid** exchange, X25519MLKEM768, which combines ordinary X25519 with ML-KEM-768. The session stays secret unless *both* are broken. This protects against "harvest now, decrypt later": recording traffic today to decrypt once quantum computers exist.
 
 ---
 
@@ -190,6 +205,7 @@ Uses elliptic curve points instead of modular exponentiation.
 **Diffie-Hellman provides no authentication!**
 
 ```mermaid
+%%{init: {"fontFamily": "Arial, Helvetica, sans-serif", "themeVariables": {"actorLineColor": "#8f98a6"}, "sequence": {"actorFontFamily": "Arial, Helvetica, sans-serif", "noteFontFamily": "Arial, Helvetica, sans-serif", "messageFontFamily": "Arial, Helvetica, sans-serif"}}}%%
 sequenceDiagram
     participant A as Alice
     participant D as Darth (MITM)
@@ -217,17 +233,17 @@ sequenceDiagram
 **Solutions:**
 
 1. **Digital Signatures**
-   - Sign $g^a$ and $g^b$
-   - Requires public keys
+    - Sign $g^a$ and $g^b$
+    - Requires public keys
 
 2. **Pre-Shared Keys**
-   - Authenticate with existing key
+    - Authenticate with existing key
 
 3. **Certificates**
-   - Use PKI to verify identities
+    - Use PKI to verify identities
 
 4. **Station-to-Station (STS) Protocol**
-   - Combines DH with signatures
+    - Combines DH with signatures
 
 ---
 
@@ -260,8 +276,8 @@ sequenceDiagram
 1. Get Bob's public key $(p, g, y)$
 2. Choose random $k$ (ephemeral key, $1 < k < p-1$)
 3. Compute:
-   - $C_1 = g^k \bmod p$ (hint for Bob)
-   - $C_2 = M \cdot y^k \bmod p$ (masked message)
+    - $C_1 = g^k \bmod p$ (hint for Bob)
+    - $C_2 = M \cdot y^k \bmod p$ (masked message)
 
 **Ciphertext:** $(C_1, C_2)$
 
@@ -298,15 +314,19 @@ $$M = C_2 \cdot s^{-1} = M \cdot y^k \cdot (y^k)^{-1} = M$$
 
 - Choose $k = 3$
 - $C_1 = 5^3 \bmod 23 = 10$
-- $C_2 = 12 \cdot 8^3 \bmod 23 = 12 \cdot 512 \bmod 23 = 6144 \bmod 23 = 6$
+- $y^k = 8^3 = 512 \equiv 6 \pmod{23}$
+- $C_2 = 12 \cdot 6 \bmod 23 = 72 \bmod 23 = 3$
 
-**Ciphertext:** $(10, 6)$
+**Ciphertext:** $(10, 3)$
 
 **Bob decrypts:**
 
-- $s = 10^6 \bmod 23 = 18$
-- $s^{-1} = 18^{-1} \bmod 23 = 9$
-- $M = 6 \cdot 9 \bmod 23 = 54 \bmod 23 = 12$ ✓
+- $s = 10^6 \bmod 23 = 6$ (the same mask $y^k$ Alice used)
+- $s^{-1} = 6^{-1} \bmod 23 = 4$, since $6 \times 4 = 24 \equiv 1$
+- $M = 3 \cdot 4 \bmod 23 = 12$ ✓
+
+!!! warning "Use a fresh $k$ every time"
+    If $k$ is reused for two messages, both get the same mask $y^k$, and $C_2 / C_2' = M / M'$. Knowing one message reveals the other.
 
 ---
 
@@ -342,7 +362,7 @@ $$M = C_2 \cdot s^{-1} = M \cdot y^k \cdot (y^k)^{-1} = M$$
 - Each HTTPS connection uses new ECDH keys
 - Old sessions can't be decrypted even if server key leaks
 
-**Standard practice:** Modern TLS requires ECDHE
+**Standard practice:** TLS 1.3 removed static RSA and static DH key exchange, so every full handshake uses ephemeral (EC)DHE (now usually the hybrid X25519MLKEM768)
 
 ---
 
@@ -364,11 +384,17 @@ Raw Diffie-Hellman output isn't suitable as an encryption key:
 
 **Two phases:**
 
-1. **Extract:** Create pseudo-random key (PRK)
-   $$\text{PRK} = \text{HMAC}(\text{salt}, \text{DH-secret})$$
+1. **Extract:** Create pseudo-random key (PRK). The salt is used as the HMAC key.
 
-2. **Expand:** Generate output keys of desired length
-   $$\text{Key} = \text{HMAC}(\text{PRK}, \text{info} || \text{counter})$$
+    $$\text{PRK} = \text{HMAC}(\text{salt}, \text{DH-secret})$$
+
+2. **Expand:** Generate output keys of desired length, chaining blocks together
+
+    $$T_1 = \text{HMAC}(\text{PRK},\ \text{info} \,\|\, \texttt{0x01}), \qquad T_i = \text{HMAC}(\text{PRK},\ T_{i-1} \,\|\, \text{info} \,\|\, i)$$
+
+    $$\text{Key} = \text{first } L \text{ bytes of } T_1 \,\|\, T_2 \,\|\, \cdots$$
+
+    The `info` string labels what the key is for (e.g. "client write key"), so one DH secret can safely produce several independent keys.
 
 **Result:** Strong encryption keys from DH output
 
@@ -393,34 +419,38 @@ Combine **key exchange** with **authentication**.
 **Combines DH with digital signatures:**
 
 1. Alice → Bob: $g^a$
-2. Bob → Alice: $g^b$, $\text{Sign}_B(g^a || g^b)$
-3. Alice → Bob: $\text{Sign}_A(g^a || g^b)$
+2. Bob → Alice: $g^b$, $E_K(\text{Sign}_B(g^b \| g^a))$
+3. Alice → Bob: $E_K(\text{Sign}_A(g^a \| g^b))$
 
-**Key:** $K = g^{ab}$
+**Key:** $K = g^{ab}$ (each side computes it before sending its signature)
 
-**Security:** Signatures prevent MITM
+**Security:** Signatures prevent MITM: Darth can't sign with Alice's or Bob's private key. Encrypting each signature under $K$ also proves the sender actually knows $K$.
 
 ---
 
-### TLS Handshake
+### TLS 1.3 Handshake
 
 ```mermaid
+%%{init: {"fontFamily": "Arial, Helvetica, sans-serif", "themeVariables": {"actorLineColor": "#8f98a6"}, "sequence": {"actorFontFamily": "Arial, Helvetica, sans-serif", "noteFontFamily": "Arial, Helvetica, sans-serif", "messageFontFamily": "Arial, Helvetica, sans-serif"}}}%%
 sequenceDiagram
     participant C as Client
     participant S as Server
 
-    C->>S: ClientHello (TLS version, cipher suites, ECDH public key)
-    S->>C: ServerHello (chosen cipher, ECDH public key)
+    C->>S: ClientHello (cipher suites, ECDHE key share)
+    S->>C: ServerHello (chosen cipher, ECDHE key share)
+    Note over C,S: Both derive handshake keys from ECDHE.<br>Everything after this is encrypted.
+    S->>C: EncryptedExtensions
     S->>C: Certificate (server's public key, signed by CA)
-    S->>C: CertificateVerify (signs handshake with private key)
-    S->>C: Finished
+    S->>C: CertificateVerify (signs the handshake so far)
+    S->>C: Finished (MAC over the handshake)
 
-    Note over C: Verifies certificate chain
-    Note over C: Derives session keys from ECDH
+    Note over C: Verifies certificate chain and signature
 
     C->>S: Finished
-    Note over C,S: Encrypted communication begins 
+    Note over C,S: Application data, under keys derived by HKDF
 ```
+
+The `CertificateVerify` signature is what stops a man-in-the-middle: only the real server has the private key matching its certificate.
 
 ---
 
@@ -432,7 +462,7 @@ sequenceDiagram
 
 - **p:** 2048-bit minimum, 3072-bit recommended
 - **g:** Standard generator (often 2 or 5)
-- Use standardized groups (RFC 3526)
+- Use standardized groups (RFC 7919 for TLS, RFC 3526 for IPsec)
 
 **Elliptic Curve DH:**
 
@@ -508,21 +538,21 @@ Validate received public keys.
 
 ### 1. Small Subgroup Attack
 
-**Problem:** Weak generator limits key space
+**Problem:** The attacker sends a "public key" that lies in a tiny subgroup (for example $1$ or $p - 1$, which have order 1 and 2). The shared secret is then forced into a handful of values the attacker can guess, and repeated runs can leak bits of the victim's private key.
 
-**Defense:** Validate public keys, use safe primes
+**Defense:** Validate received public keys (reject $0$, $1$, $p-1$, and check the value has the expected order), use safe primes $p = 2q + 1$ or prime-order groups
 
 ### 2. Logjam Attack (2015)
 
-**Problem:** Reused 512-bit DH parameters
+**Problem:** A man-in-the-middle **downgraded** TLS connections to old "export-grade" 512-bit DH. Because many servers shared the same few primes, attackers could precompute for those primes once and then break each connection in minutes.
 
-**Defense:** Use 2048+ bit parameters
+**Defense:** Use 2048+ bit parameters and disable export cipher suites
 
 ### 3. Quantum Attacks
 
 **Problem:** Shor's algorithm breaks DL in polynomial time
 
-**Defense:** Transition to post-quantum algorithms
+**Defense:** Transition to post-quantum algorithms (hybrid X25519MLKEM768 is already the default in browsers)
 
 ---
 
@@ -536,3 +566,28 @@ Validate received public keys.
 6. **KDF** derives proper encryption keys from DH output
 7. **TLS 1.3** uses authenticated ECDHE by default
 8. **Post-quantum** algorithms needed for quantum threat
+
+---
+
+## Check Yourself
+
+??? question "Run Diffie-Hellman with $p = 11$, $g = 2$, $a = 3$, $b = 4$"
+
+    - Alice: $A = 2^3 \bmod 11 = 8$
+    - Bob: $B = 2^4 \bmod 11 = 16 \bmod 11 = 5$
+    - Alice: $K = 5^3 = 125 \equiv 4 \pmod{11}$
+    - Bob: $K = 8^4 = 4096 \equiv 4 \pmod{11}$
+
+    Shared secret $K = 4$ (and indeed $2^{12} \bmod 11 = 4$).
+
+??? question "Is $g = 2$ a primitive root mod 11?"
+
+    Yes. The powers $2^1, \dots, 2^{10} \bmod 11$ are 2, 4, 8, 5, 10, 9, 7, 3, 6, 1: every non-zero value appears once, so 2 has order 10 = $p - 1$.
+
+??? question "Eve records $p$, $g$, $A$ and $B$. Why can't she compute $K$?"
+
+    $K = g^{ab}$, and she only has $g^a$ and $g^b$. Multiplying them gives $g^{a+b}$, not $g^{ab}$. To get $K$ she'd need $a$ or $b$, which means solving a discrete logarithm.
+
+??? question "Why does Diffie-Hellman need authentication, and how does TLS provide it?"
+
+    Without it, a man-in-the-middle runs a separate exchange with each side and relays (and reads) everything. In TLS 1.3 the server signs the handshake transcript with the private key in its certificate (`CertificateVerify`), so a MITM who substitutes key shares can't produce a valid signature.

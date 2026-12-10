@@ -1,4 +1,7 @@
-# Classical Ciphers
+# Classical Ciphers { data-unit="3" }
+
+Read first: [Matrix Algebra](matrix-algebra.md) (for Hill) and [Modular Arithmetic](modular-arithmetic.md).
+{ .prereq }
 
 ## Introduction
 
@@ -7,6 +10,14 @@
 - **Symmetric** (same key for encryption and decryption)
 - **Character-based** (operate on letters, not bits)
 - **Historically important** but mostly **insecure today**
+
+Throughout this page letters are numbered **A = 0, B = 1, …, Z = 25**.
+
+### Cipher Playground { #try-classical }
+
+Encrypt and decrypt with Caesar, Vigenère and rail fence while you read, or check your hand working.
+
+<div class="pad" data-tool="classical"></div>
 
 ---
 
@@ -115,6 +126,7 @@ Each plaintext letter maps to a **different** ciphertext letter (one-to-one mapp
 ### Example
 
 **Key mapping:**
+
 ```
 A B C D E F G H I J K L M N O P Q R S T U V W X Y Z
 ↓ ↓ ↓ ↓ ↓ ↓ ↓ ↓ ↓ ↓ ↓ ↓ ↓ ↓ ↓ ↓ ↓ ↓ ↓ ↓ ↓ ↓ ↓ ↓ ↓ ↓
@@ -152,7 +164,9 @@ Use a **random key** that is:
 
 $$C = P \oplus K$$
 
-(XOR each bit of plaintext with corresponding key bit)
+(XOR each bit of plaintext with corresponding key bit; decryption is the same operation, $P = C \oplus K$)
+
+With letters instead of bits it's a Vigenère cipher whose key is random and as long as the message: $C_i = (P_i + K_i) \bmod 26$.
 
 ---
 
@@ -173,6 +187,9 @@ $$C = P \oplus K$$
 - Key can only be used once
 - Key distribution is hard
 
+!!! danger "Reusing the pad breaks it"
+    If two messages use the same key, then $C_1 \oplus C_2 = P_1 \oplus P_2$. The key cancels out, and the attacker now has two plaintexts mixed together, which is usually easy to pull apart.
+
 ---
 
 ## Rail Fence Cipher
@@ -190,7 +207,9 @@ H . L . O . O . L .
 . E . L . W . R . D
 ```
 
-**Ciphertext:** HLOOLELDWR
+Read the top rail, then the bottom rail: HLOOL + ELWRD
+
+**Ciphertext:** HLOOLELWRD
 
 ### Example (3 rails)
 
@@ -202,7 +221,9 @@ H . . . O . . . L .
 . . L . . . O . . .
 ```
 
-**Ciphertext:** HOLELLWRDO
+Rail by rail: HOL + ELWRD + LO
+
+**Ciphertext:** HOLELWRDLO
 
 ---
 
@@ -210,8 +231,8 @@ H . . . O . . . L .
 
 **Very weak:**
 
-- Only a few possible configurations
-- Easy to recognize zigzag patterns
+- Only a few possible configurations (the key is just the number of rails)
+- It's a **transposition** cipher: the letters are unchanged, only reordered, so letter frequencies still look exactly like English
 - Provides almost no security
 
 ---
@@ -236,13 +257,35 @@ L P Q S T
 U V W X Z
 ```
 
+### Preparing the Plaintext
+
+Split the message into **pairs of letters** (digraphs):
+
+1. Replace J with I
+2. If a pair would be a **double letter** (like LL), insert an X between them
+3. If there's one letter left over at the end, pad it with X
+
 ### Encryption Rules
 
-Encrypt **pairs of letters** (digraphs):
+For each pair:
 
-1. **Same row:** Shift right (wrap around)
-2. **Same column:** Shift down (wrap around)
-3. **Rectangle:** Swap with letter in same row
+1. **Same row:** Replace each letter with the one to its **right** (wrap around)
+2. **Same column:** Replace each letter with the one **below** it (wrap around)
+3. **Rectangle:** Replace each letter with the one in **its own row** but in the **other letter's column** (the opposite corners of the rectangle)
+
+Decryption reverses the rules: shift **left** / **up**; the rectangle rule is its own inverse.
+
+### Example
+
+**Plaintext:** HELLO → pairs **HE LX LO** (the double L is split with X)
+
+| Pair | Positions (row, col) | Rule | Result |
+|------|----------------------|------|--------|
+| HE | H (1, 1), E (2, 0) | Rectangle | CF |
+| LX | L (3, 0), X (4, 3) | Rectangle | SU |
+| LO | L (3, 0), O (0, 1) | Rectangle | PM |
+
+**Ciphertext:** CFSUPM
 
 ---
 
@@ -281,6 +324,7 @@ where:
 ### Example (2×2)
 
 **Key matrix:**
+
 $$K = \begin{bmatrix} 3 & 3 \\ 2 & 5 \end{bmatrix}$$
 
 **Plaintext:** HE = [7, 4]
@@ -295,10 +339,13 @@ $$C = \begin{bmatrix} 3 & 3 \\ 2 & 5 \end{bmatrix} \begin{bmatrix} 7 \\ 4 \end{b
 
 $$P = K^{-1}C \bmod 26$$
 
-**Requirements:**
+**Requirement:** $\gcd(\det(K), 26) = 1$, otherwise $K^{-1} \bmod 26$ doesn't exist. (Here $\det K = 9$, which is fine.)
 
-- $\det(K) \neq 0 \bmod 26$
-- $\gcd(\det(K), 26) = 1$
+**Example:** From [Matrix Algebra](matrix-algebra.md#matrix-inverse-mod-26), $K^{-1} \equiv \begin{bmatrix} 15 & 17 \\ 20 & 9 \end{bmatrix} \pmod{26}$. Decrypt HI = [7, 8]:
+
+$$P = \begin{bmatrix} 15 & 17 \\ 20 & 9 \end{bmatrix} \begin{bmatrix} 7 \\ 8 \end{bmatrix} = \begin{bmatrix} 241 \\ 212 \end{bmatrix} \equiv \begin{bmatrix} 7 \\ 4 \end{bmatrix} \pmod{26}$$
+
+**Plaintext:** HE ✓
 
 ---
 
@@ -311,8 +358,8 @@ $$P = K^{-1}C \bmod 26$$
 
 **Vulnerable to:**
 
-- **Known plaintext attack**: if you know $P$ and $C$, can solve for $K$
-- Requires chosen plaintext to break completely
+- **Known plaintext attack**: for an $n \times n$ key, $n$ known plaintext/ciphertext block pairs are enough. Put the plaintext blocks as columns of $P$ and the ciphertext blocks as columns of $C$; then $C = KP$, so $K = CP^{-1} \bmod 26$ (as long as $P$ is invertible mod 26).
+- The whole cipher is **linear**, which is exactly what this attack exploits. Modern ciphers add non-linear steps (like the AES S-box) for this reason.
 
 ---
 
@@ -324,7 +371,7 @@ $$P = K^{-1}C \bmod 26$$
 | Caesar | 26 | Very weak | Fast | Brute force trivial |
 | Vigenère | $26^k$ | Weak | Fast | Kasiski/frequency breaks it |
 | Substitution | $26!$ | Weak | Fast | Frequency analysis breaks it |
-| OTP | Infinite | Perfect | Fast | Key management impossible |
+| OTP | $26^n$ (key as long as message) | Perfect | Fast | Key management impractical |
 | Playfair | Large | Moderate | Medium | Digraph frequency vulnerable |
 | Hill | Very large | Moderate | Medium | Known plaintext attack |
 | Rail Fence | Small | Very weak | Fast | Pattern recognition breaks it |
@@ -333,11 +380,12 @@ $$P = K^{-1}C \bmod 26$$
 
 ## Why Classical Ciphers Failed
 
-1. **Small key spaces** (except OTP and Hill)
-2. **Frequency analysis** works on all except OTP
-3. **Pattern preservation** - structure leaks information
-4. **No confusion/diffusion** (except Hill cipher)
-5. **Known plaintext attacks** effective
+1. **Small key spaces** (Caesar, rail fence) can simply be brute-forced
+2. **A big key space isn't enough**: substitution has $26!$ keys and still falls to frequency analysis
+3. **Frequency analysis** works on all except OTP
+4. **Pattern preservation** - structure leaks information
+5. **Little confusion or diffusion** (Hill adds diffusion, but it's entirely linear)
+6. **Known plaintext attacks** effective
 
 ---
 
@@ -360,7 +408,7 @@ Modern cryptography learned from classical failures:
 **Why this matters:**
 
 - Algorithms get reverse-engineered
-- "Security through obscurity" always fails
+- "Security through obscurity" is fragile: once the design leaks, every user is exposed at once
 - Public algorithms get more scrutiny and testing
 
 **Modern application:**
@@ -368,3 +416,38 @@ Modern cryptography learned from classical failures:
 - AES algorithm is public
 - RSA algorithm is public
 - Security relies entirely on key secrecy
+
+---
+
+## Check Yourself
+
+??? question "Decrypt the Caesar ciphertext WKLV LV IXQ with key 3"
+
+    Shift each letter back by 3: W→T, K→H, L→I, V→S …
+
+    **Plaintext:** THIS IS FUN
+
+??? question "Encrypt ATTACK with the Vigenère key LEMON"
+
+    | Plaintext | A | T | T | A | C | K |
+    |-----------|---|---|---|---|---|---|
+    | Key | L (11) | E (4) | M (12) | O (14) | N (13) | L (11) |
+    | Ciphertext | L | X | F | O | P | V |
+
+    **Ciphertext:** LXFOPV
+
+??? question "Encrypt CRYPTOGRAPHY with a 3-rail fence"
+
+    ```
+    C . . . T . . . A . . .
+    . R . P . O . R . P . Y
+    . . Y . . . G . . . H .
+    ```
+
+    Rail by rail: CTA + RPORPY + YGH
+
+    **Ciphertext:** CTARPORPYYGH
+
+??? question "Why doesn't a key space of 26! make the substitution cipher secure?"
+
+    Brute force isn't the best attack. Each plaintext letter always maps to the same ciphertext letter, so English letter frequencies (E, T, A …) and common patterns (TH, double letters) survive encryption. Frequency analysis recovers the key a few letters at a time without ever searching the key space.

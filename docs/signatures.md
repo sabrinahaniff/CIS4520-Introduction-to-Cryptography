@@ -1,4 +1,7 @@
-# Digital Signatures
+# Digital Signatures { data-unit="8" }
+
+Read first: [RSA](rsa.md), [Diffie-Hellman](diffie-hellman.md) (for discrete logs) and [Hash Functions](hash-functions.md).
+{ .prereq }
 
 ## What is a Digital Signature?
 
@@ -15,6 +18,7 @@ A **digital signature** is the cryptographic equivalent of a handwritten signatu
 ## How Digital Signatures Work
 
 ```mermaid
+%%{init: {"fontFamily": "Arial, Helvetica, sans-serif", "themeVariables": {"actorLineColor": "#8f98a6"}, "sequence": {"actorFontFamily": "Arial, Helvetica, sans-serif", "noteFontFamily": "Arial, Helvetica, sans-serif", "messageFontFamily": "Arial, Helvetica, sans-serif"}}}%%
 sequenceDiagram
     participant A as Alice (Signer)
     participant B as Bob (Verifier)
@@ -29,12 +33,14 @@ sequenceDiagram
     B->>B: Compute h = Verify_PK(s)
     B->>B: Check h == h'?
 
-    alt Signatures match
+    alt Hashes match
         Note over B: Valid! message is authentic and unmodified
-    else Signatures don't match
+    else Hashes differ
         Note over B: Invalid! message was tampered or wrong sender
     end
 ```
+
+This is the RSA picture, where verifying recovers $h$. DSA and ECDSA don't recover the hash; they check an equation instead (see below), but the idea is the same: only the private key can produce something the public key accepts.
 
 ---
 
@@ -43,6 +49,7 @@ sequenceDiagram
 **Don't sign the message directly!**
 
 **Reasons:**
+
 1. **Efficiency** - Hash is small (256 bits), message could be gigabytes
 2. **RSA limitations** - Can only sign data smaller than modulus
 3. **Security** - Hash ensures integrity
@@ -102,15 +109,18 @@ Check: $h \stackrel{?}{=} H(m)$
 **Signing message** "HELLO":
 
 1. Hash: $H(\text{"HELLO"}) = 123$ (simplified)
-2. Sign: $s = 123^{2753} \bmod 3233 = 855$
-3. Signature: $s = 855$
+2. Sign: $s = 123^{2753} \bmod 3233 = 2746$
+3. Signature: $s = 2746$
 
 **Verification:**
 
-1. Receive: message "HELLO" and signature $s = 855$
-2. Compute: $h = 855^{17} \bmod 3233 = 123$
+1. Receive: message "HELLO" and signature $s = 2746$
+2. Compute: $h = 2746^{17} \bmod 3233 = 123$
 3. Check: $H(\text{"HELLO"}) = 123$ ✓
 4. **Valid!**
+
+!!! warning "Don't mix up the two directions"
+    In the [RSA encryption example](rsa.md#rsa-encryption), $123^{17} \bmod 3233 = 855$ uses the **public** exponent. Signing uses the **private** exponent, so the signature on 123 is $123^{2753} \bmod 3233 = 2746$, a different number.
 
 ---
 
@@ -120,13 +130,11 @@ Check: $h \stackrel{?}{=} H(m)$
 
 **Encryption:**
 
-$$C = M^e \bmod n \quad (\text{public key})$$
-$$M = C^d \bmod n \quad (\text{private key})$$
+$$\begin{aligned} C &= M^e \bmod n \quad (\text{public key}) \\ M &= C^d \bmod n \quad (\text{private key}) \end{aligned}$$
 
 **Signing (reverse order):**
 
-$$s = H(m)^d \bmod n \quad (\text{private key})$$
-$$h = s^e \bmod n \quad (\text{public key})$$
+$$\begin{aligned} s &= H(m)^d \bmod n \quad (\text{private key}) \\ h &= s^e \bmod n \quad (\text{public key}) \end{aligned}$$
 
 ### The Math
 
@@ -142,9 +150,10 @@ Only the person with private key $d$ can create valid signature!
 
 ### Overview
 
-**DSA** is a signature scheme specifically designed for signing (not encryption).
+**DSA** is a signature scheme specifically designed for signing (not encryption). It's worth learning because ECDSA has exactly the same structure.
 
-**Used in:** US government, SSH keys, some TLS
+!!! note "DSA is now legacy"
+    FIPS 186-5 (2023) keeps DSA only for verifying old signatures, not for creating new ones, and OpenSSH 10.0 (2025) removed DSA keys entirely. New systems use ECDSA, EdDSA (Ed25519) or RSA-PSS.
 
 ### Parameters
 
@@ -152,7 +161,7 @@ Only the person with private key $d$ can create valid signature!
 
 - $p$ - large prime (2048+ bits)
 - $q$ - prime divisor of $p-1$ (256 bits)
-- $g$ - generator
+- $g$ - generator of the subgroup of order $q$ (so $g^q \equiv 1 \pmod p$)
 
 **Keys:**
 
@@ -188,6 +197,12 @@ Only the person with private key $d$ can create valid signature!
 **Check:** $v \stackrel{?}{=} r$
 
 If equal → valid ✓
+
+**Why it works:** from the signing equation, $k \equiv w(H(m) + xr) \pmod q$. So
+
+$$g^{u_1} y^{u_2} = g^{wH(m)} g^{xwr} = g^{w(H(m) + xr)} = g^{k} \pmod p$$
+
+and reducing mod $q$ gives back $r$.
 
 ---
 
@@ -225,7 +240,9 @@ $$kP = P + P + \cdots + P \quad (k \text{ times})$$
 
 ### ECDSA Signing
 
-**Input:** Message $m$, private key $d$
+**Input:** Message $m$, private key $d$ (the public key is the point $Q = dG$)
+
+Careful: in ECDSA, $n$ is the **order of the base point $G$** (the number of multiples of $G$ before it wraps around), not an RSA modulus.
 
 1. Choose random $k$
 2. Compute point $(x_1, y_1) = kG$ (where $G$ is base point)
@@ -256,10 +273,11 @@ $$kP = P + P + \cdots + P \quad (k \text{ times})$$
 |--------|----------|----------------|-------|----------|
 | RSA-2048 | 2048 bits | 2048 bits | Slow sign, fast verify | High |
 | RSA-3072 | 3072 bits | 3072 bits | Slower | Very high |
-| DSA-2048 | 2048 bits | 320 bits | Medium | High |
+| DSA-2048 | 2048 bits | 512 bits (two 256-bit values) | Medium | High (legacy) |
 | ECDSA-256 | 256 bits | 512 bits | Fast | High (≈ RSA-3072) |
+| Ed25519 | 256 bits | 512 bits | Fast | High (≈ RSA-3072) |
 
-**Trend:** Moving toward ECDSA for efficiency.
+**Trend:** Moving toward elliptic curves (ECDSA, Ed25519) for efficiency. After that, post-quantum signatures such as ML-DSA (FIPS 204), because Shor's algorithm breaks RSA, DSA and ECDSA alike.
 
 ---
 
@@ -279,7 +297,11 @@ $$k = \frac{H(m_1) - H(m_2)}{s_1 - s_2} \bmod n$$
 
 $$d = \frac{sk - H(m)}{r} \bmod n$$
 
+**Where the first formula comes from:** $s_1 k = H(m_1) + dr$ and $s_2 k = H(m_2) + dr$. Subtract: $(s_1 - s_2)k = H(m_1) - H(m_2)$, because the $dr$ terms cancel when $r$ is the same. ("Dividing" means multiplying by the inverse mod $n$.)
+
 !!! danger "Lesson: NEVER reuse nonces in signatures!"
+
+**The modern fix:** derive $k$ deterministically from the private key and the message (RFC 6979 for ECDSA; built into Ed25519). Different messages always get different nonces, and no random number generator is needed at signing time.
 
 ---
 
@@ -293,9 +315,9 @@ $$s = H(m)^d \bmod n$$
 
 **Vulnerabilities:**
 
-- Deterministic (no randomness)
-- Malleable (can manipulate)
-- Vulnerable to chosen-message attacks
+- **Without the hash** ($s = m^d$) it's trivially forgeable: pick any $s$, compute $m = s^e \bmod n$, and $(m, s)$ is a valid pair
+- **Multiplicative:** $s_1 s_2$ is a valid signature on $m_1 m_2$, so signatures on chosen messages can be combined into new ones
+- A bare hash is much smaller than $n$, so it doesn't give RSA the full-sized, structured input its security arguments need
 
 ---
 
@@ -316,7 +338,8 @@ Adds **randomness** and **structure** before signing.
 - **Provably secure**
 - **Prevents forgery**
 
-!!! success "Current standard: Always use PSS padding for RSA signatures!"
+!!! success "Use PSS padding for new RSA signatures"
+    The older PKCS#1 v1.5 signature padding is still everywhere (most TLS certificates use it) and isn't broken, but PSS is the one with a security proof and the recommended choice for new designs.
 
 ---
 
@@ -350,18 +373,15 @@ A **certificate** binds a public key to an identity.
 
 ```mermaid
 flowchart TD
-    R([" Root CA\n(self-signed, pre-installed\nin browsers & OS)"])
-    I[" Intermediate CA\n(signed by Root CA)"]
-    W[" Website Certificate\ne.g. google.com\n(signed by Intermediate CA)"]
+    R([" Root CA<br>(self-signed, pre-installed<br>in browsers & OS)"])
+    I[" Intermediate CA<br>(signed by Root CA)"]
+    W[" Website Certificate<br>e.g. google.com<br>(signed by Intermediate CA)"]
     B[" Browser / User"]
 
     R -->|"Signs"| I
     I -->|"Signs"| W
     W -->|"Presented to"| B
     B -->|"Verifies chain back to"| R
-
-    style R fill:#7c4dff,color:#fff
-    style B fill:#00897b,color:#fff
 ```
 
 **Verification:** Follow chain up to trusted root.
@@ -441,7 +461,7 @@ Prove code hasn't been modified.
 
 Every transaction is signed.
 
-**Bitcoin:** ECDSA signatures prove ownership.
+**Bitcoin:** ECDSA (and, since 2021, Schnorr) signatures prove ownership.
 
 ---
 
@@ -470,3 +490,29 @@ Server signs handshake to prove identity.
 7. **Use PSS padding** for RSA signatures
 8. **Certificate Authorities** establish trust in public keys
 9. **Chain of trust** connects certificates to root CAs
+
+---
+
+## Check Yourself
+
+??? question "Using the RSA key $n = 143$, $e = 7$, $d = 103$, sign the hash value 9 and verify it"
+
+    Sign with the private exponent: $s = 9^{103} \bmod 143 = 113$.
+
+    Verify with the public exponent: $113^7 \bmod 143 = 9$ ✓, which matches the hash.
+
+??? question "Two ECDSA-style signatures (mod $n = 101$) share $r = 33$. Hashes are $H_1 = 20$, $H_2 = 60$ and $s_1 = 27$, $s_2 = 4$. Recover $k$ and the private key $d$."
+
+    $$k = \frac{H_1 - H_2}{s_1 - s_2} = \frac{-40}{23} \equiv 61 \times 23^{-1} \equiv 61 \times 22 = 1342 \equiv 29 \pmod{101}$$
+
+    $$d = \frac{s_1 k - H_1}{r} = \frac{27 \times 29 - 20}{33} \equiv 56 \times 33^{-1} \equiv 56 \times 49 = 2744 \equiv 17 \pmod{101}$$
+
+    The private key is $d = 17$. Two signatures were enough.
+
+??? question "An attacker finds $m_1 \neq m_2$ with $H(m_1) = H(m_2)$ and gets you to sign $m_1$. What can they do?"
+
+    The signature is on $H(m_1)$, which is also $H(m_2)$, so the same signature verifies for $m_2$. This is why signatures need a **collision-resistant** hash, and why certificates moved off MD5 and SHA-1.
+
+??? question "Why does a MAC not give non-repudiation, but a signature does?"
+
+    With a MAC both parties share the key, so either could have produced any tag; a judge can't tell who did. A signature can only be produced with the signer's private key, which nobody else has.
