@@ -1,0 +1,2020 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Study notes for CIS*4520 Introduction to Cryptography at the University of Guelph, with worked examples and calculators for checking your working.">
+      
+      
+        <meta name="author" content="Sabrina Haniff">
+      
+      
+        <link rel="canonical" href="https://sabrinahaniff.github.io/CIS4520-Introduction-to-Cryptography/matrix-algebra/">
+      
+      
+        <link rel="prev" href="..">
+      
+      
+        <link rel="next" href="../modular-arithmetic/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Matrix Algebra - CIS*4520 Cryptography Notes</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+      <link rel="stylesheet" href="../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&family=JetBrains+Mono:wght@400..700&family=Literata:ital,opsz,wght@0,7..72,400..700;1,7..72,400..700&display=swap">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1e2924" media="(prefers-color-scheme: dark)">
+
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#matrix-algebra-in-cryptography" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="CIS*4520 Cryptography Notes" class="md-header__button md-logo" aria-label="CIS*4520 Cryptography Notes" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            CIS*4520 Cryptography Notes
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Matrix Algebra
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/sabrinahaniff/CIS4520-Introduction-to-Cryptography" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33s1.71.11 2.5.33c1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Source on GitHub
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="CIS*4520 Cryptography Notes" class="md-nav__button md-logo" aria-label="CIS*4520 Cryptography Notes" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    CIS*4520 Cryptography Notes
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/sabrinahaniff/CIS4520-Introduction-to-Cryptography" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33s1.71.11 2.5.33c1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Source on GitHub
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Foundations
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Foundations
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Matrix Algebra
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Matrix Algebra
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#why-matrices-in-crypto" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Why Matrices in Crypto?
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-is-a-matrix" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What is a Matrix?
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="What is a Matrix?">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#notation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Notation
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#example" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Example
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#square-matrices" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Square Matrices
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Square Matrices">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#example_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Example
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#matrix-multiplication" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Matrix Multiplication
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Matrix Multiplication">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#why-order-matters" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Why Order Matters
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-rule" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The Rule
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#example_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Example
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#matrix-multiplication-algorithm" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Matrix Multiplication Algorithm
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#systems-of-equations-become-matrix-equations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Systems of Equations Become Matrix Equations
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Systems of Equations Become Matrix Equations">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#example_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Example
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#determinants" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Determinants
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Determinants">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#what-is-a-determinant" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What is a Determinant?
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#computing-determinant-of-22-matrix" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Computing Determinant of 2×2 Matrix
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#example_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Example
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#matrix-inverse" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Matrix Inverse
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Matrix Inverse">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#definition" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Definition
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#identity-matrix" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Identity Matrix
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#inverse-of-22-matrix" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Inverse of 2×2 Matrix
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Inverse of 2×2 Matrix">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#example_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Example
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#solving-ax-b-using-the-inverse" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Solving Ax = b Using the Inverse
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Solving Ax = b Using the Inverse">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#example_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Example
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#application-to-cryptography" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Application to Cryptography
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Application to Cryptography">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-hill-cipher" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The Hill Cipher
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#matrix-inverse-mod-26" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Matrix Inverse Mod 26
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Matrix Inverse Mod 26">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#example_7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Example
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#try-matinv" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Try It: Inverse Mod 26
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#key-takeaways" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Key Takeaways
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#check-yourself" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Check Yourself
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../modular-arithmetic/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Modular Arithmetic & GCD
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Classical Cryptography
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Classical Cryptography
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../classical-ciphers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Classical Ciphers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Symmetric Cryptography
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Symmetric Cryptography
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../aes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AES & Block Cipher Modes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Public Key Cryptography
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Public Key Cryptography
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../rsa/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    RSA Encryption
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../diffie-hellman/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Diffie-Hellman & Key Exchange
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Integrity & Authentication
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Integrity & Authentication
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../hash-functions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hash Functions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../signatures/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Digital Signatures
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../exam-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Exam Sheet
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#why-matrices-in-crypto" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Why Matrices in Crypto?
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-is-a-matrix" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What is a Matrix?
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="What is a Matrix?">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#notation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Notation
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#example" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Example
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#square-matrices" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Square Matrices
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Square Matrices">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#example_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Example
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#matrix-multiplication" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Matrix Multiplication
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Matrix Multiplication">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#why-order-matters" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Why Order Matters
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-rule" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The Rule
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#example_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Example
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#matrix-multiplication-algorithm" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Matrix Multiplication Algorithm
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#systems-of-equations-become-matrix-equations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Systems of Equations Become Matrix Equations
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Systems of Equations Become Matrix Equations">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#example_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Example
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#determinants" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Determinants
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Determinants">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#what-is-a-determinant" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What is a Determinant?
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#computing-determinant-of-22-matrix" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Computing Determinant of 2×2 Matrix
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#example_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Example
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#matrix-inverse" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Matrix Inverse
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Matrix Inverse">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#definition" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Definition
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#identity-matrix" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Identity Matrix
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#inverse-of-22-matrix" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Inverse of 2×2 Matrix
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Inverse of 2×2 Matrix">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#example_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Example
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#solving-ax-b-using-the-inverse" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Solving Ax = b Using the Inverse
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Solving Ax = b Using the Inverse">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#example_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Example
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#application-to-cryptography" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Application to Cryptography
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Application to Cryptography">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-hill-cipher" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The Hill Cipher
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#matrix-inverse-mod-26" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Matrix Inverse Mod 26
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Matrix Inverse Mod 26">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#example_7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Example
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#try-matinv" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Try It: Inverse Mod 26
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#key-takeaways" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Key Takeaways
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#check-yourself" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Check Yourself
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 data-unit="1" id="matrix-algebra-in-cryptography">Matrix Algebra in Cryptography<a class="headerlink" href="#matrix-algebra-in-cryptography" title="Permanent link">&para;</a></h1>
+<h2 id="why-matrices-in-crypto">Why Matrices in Crypto?<a class="headerlink" href="#why-matrices-in-crypto" title="Permanent link">&para;</a></h2>
+<p>Matrices are used to:</p>
+<ul>
+<li><strong>Mix information</strong> in a structured way</li>
+<li><strong>Hide patterns</strong> in data</li>
+<li><strong>Build ciphers</strong> (e.g., Hill cipher)</li>
+<li><strong>Formalize systems of equations</strong></li>
+</ul>
+<p><strong>Think of a matrix as a table of numbers used to store and combine equations.</strong></p>
+<p><strong>Key insight:</strong> Matrices let us represent multiple equations at once, solve them, and check whether solutions exist - making them essential for encryption and decryption.</p>
+<hr />
+<h2 id="what-is-a-matrix">What is a Matrix?<a class="headerlink" href="#what-is-a-matrix" title="Permanent link">&para;</a></h2>
+<p>A <strong>matrix</strong> is a rectangular array of numbers arranged in rows and columns.</p>
+<h3 id="notation">Notation<a class="headerlink" href="#notation" title="Permanent link">&para;</a></h3>
+<p>An <span class="arithmatex">\(m \times n\)</span> matrix has:</p>
+<ul>
+<li><span class="arithmatex">\(m\)</span> rows</li>
+<li><span class="arithmatex">\(n\)</span> columns</li>
+</ul>
+<h3 id="example">Example<a class="headerlink" href="#example" title="Permanent link">&para;</a></h3>
+<div class="arithmatex">\[A = \begin{bmatrix} 1 &amp; -3 &amp; 5 \\ -6 &amp; 1 &amp; 7 \end{bmatrix}\]</div>
+<p>This is a <span class="arithmatex">\(2 \times 3\)</span> matrix (2 rows, 3 columns).</p>
+<hr />
+<h2 id="square-matrices">Square Matrices<a class="headerlink" href="#square-matrices" title="Permanent link">&para;</a></h2>
+<p>A <strong>square matrix</strong> has the same number of rows and columns.</p>
+<h3 id="example_1">Example<a class="headerlink" href="#example_1" title="Permanent link">&para;</a></h3>
+<div class="arithmatex">\[A = \begin{bmatrix} 1 &amp; 5 &amp; 7 \\ 2 &amp; -3 &amp; 4 \\ 0 &amp; 6 &amp; -2 \end{bmatrix}\]</div>
+<p>This is a <span class="arithmatex">\(3 \times 3\)</span> square matrix.</p>
+<p><strong>Why they matter:</strong> Square matrices are the only matrices that can have inverses - which is crucial for encryption/decryption.</p>
+<hr />
+<h2 id="matrix-multiplication">Matrix Multiplication<a class="headerlink" href="#matrix-multiplication" title="Permanent link">&para;</a></h2>
+<h3 id="why-order-matters">Why Order Matters<a class="headerlink" href="#why-order-matters" title="Permanent link">&para;</a></h3>
+<p>Matrix multiplication is <strong>not</strong> entry-by-entry. It is <strong>row × column</strong>.</p>
+<h3 id="the-rule">The Rule<a class="headerlink" href="#the-rule" title="Permanent link">&para;</a></h3>
+<p>If <span class="arithmatex">\(A\)</span> is <span class="arithmatex">\(m \times n\)</span> and <span class="arithmatex">\(B\)</span> is <span class="arithmatex">\(n \times p\)</span>, then <span class="arithmatex">\(AB\)</span> is <span class="arithmatex">\(m \times p\)</span>.</p>
+<p><strong>Important:</strong> The number of columns in the first matrix must equal the number of rows in the second matrix.</p>
+<h3 id="example_2">Example<a class="headerlink" href="#example_2" title="Permanent link">&para;</a></h3>
+<div class="arithmatex">\[\begin{bmatrix} 2 &amp; 3 \\ 1 &amp; 4 \end{bmatrix} \begin{bmatrix} 5 &amp; 7 \\ 6 &amp; 8 \end{bmatrix} = \begin{bmatrix} 2(5)+3(6) &amp; 2(7)+3(8) \\ 1(5)+4(6) &amp; 1(7)+4(8) \end{bmatrix}\]</div>
+<div class="arithmatex">\[= \begin{bmatrix} 10+18 &amp; 14+24 \\ 5+24 &amp; 7+32 \end{bmatrix} = \begin{bmatrix} 28 &amp; 38 \\ 29 &amp; 39 \end{bmatrix}\]</div>
+<h3 id="matrix-multiplication-algorithm">Matrix Multiplication Algorithm<a class="headerlink" href="#matrix-multiplication-algorithm" title="Permanent link">&para;</a></h3>
+<p>To compute entry <span class="arithmatex">\((i, j)\)</span> in the product <span class="arithmatex">\(AB\)</span>:</p>
+<ol>
+<li>Take row <span class="arithmatex">\(i\)</span> from matrix <span class="arithmatex">\(A\)</span></li>
+<li>Take column <span class="arithmatex">\(j\)</span> from matrix <span class="arithmatex">\(B\)</span></li>
+<li>Multiply corresponding elements</li>
+<li>Sum the products</li>
+</ol>
+<hr />
+<h2 id="systems-of-equations-become-matrix-equations">Systems of Equations Become Matrix Equations<a class="headerlink" href="#systems-of-equations-become-matrix-equations" title="Permanent link">&para;</a></h2>
+<p>A system of linear equations can be written as a single matrix equation.</p>
+<h3 id="example_3">Example<a class="headerlink" href="#example_3" title="Permanent link">&para;</a></h3>
+<p>System:</p>
+<div class="arithmatex">\[\begin{cases} 2x + 3y = 7 \\ x + 4y = 10 \end{cases}\]</div>
+<p>Matrix form:</p>
+<div class="arithmatex">\[\begin{bmatrix} 2 &amp; 3 \\ 1 &amp; 4 \end{bmatrix} \begin{bmatrix} x \\ y \end{bmatrix} = \begin{bmatrix} 7 \\ 10 \end{bmatrix}\]</div>
+<p>Written as: <span class="arithmatex">\(A\vec{x} = \vec{b}\)</span></p>
+<hr />
+<h2 id="determinants">Determinants<a class="headerlink" href="#determinants" title="Permanent link">&para;</a></h2>
+<h3 id="what-is-a-determinant">What is a Determinant?<a class="headerlink" href="#what-is-a-determinant" title="Permanent link">&para;</a></h3>
+<p>The <strong>determinant</strong> tells you:</p>
+<ul>
+<li>Whether a matrix is <strong>invertible</strong></li>
+<li>Whether a system of equations has:</li>
+<li><strong>One unique solution</strong> (det ≠ 0)</li>
+<li><strong>Infinitely many solutions</strong> (det = 0, consistent)</li>
+<li><strong>No solution</strong> (det = 0, inconsistent)</li>
+</ul>
+<h3 id="computing-determinant-of-22-matrix">Computing Determinant of 2×2 Matrix<a class="headerlink" href="#computing-determinant-of-22-matrix" title="Permanent link">&para;</a></h3>
+<p>For <span class="arithmatex">\(A = \begin{bmatrix} a &amp; b \\ c &amp; d \end{bmatrix}\)</span>:</p>
+<div class="arithmatex">\[\det(A) = |A| = ad - bc\]</div>
+<h3 id="example_4">Example<a class="headerlink" href="#example_4" title="Permanent link">&para;</a></h3>
+<div class="arithmatex">\[A = \begin{bmatrix} 2 &amp; 3 \\ 1 &amp; 4 \end{bmatrix}\]</div>
+<div class="arithmatex">\[\det(A) = (2)(4) - (3)(1) = 8 - 3 = 5\]</div>
+<p>Since <span class="arithmatex">\(\det(A) \neq 0\)</span>, matrix <span class="arithmatex">\(A\)</span> is invertible.</p>
+<hr />
+<h2 id="matrix-inverse">Matrix Inverse<a class="headerlink" href="#matrix-inverse" title="Permanent link">&para;</a></h2>
+<h3 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h3>
+<p>If <span class="arithmatex">\(A\)</span> is a square matrix with <span class="arithmatex">\(\det(A) \neq 0\)</span>, then there exists a matrix <span class="arithmatex">\(A^{-1}\)</span> (the inverse) such that:</p>
+<div class="arithmatex">\[AA^{-1} = A^{-1}A = I\]</div>
+<p>where <span class="arithmatex">\(I\)</span> is the <strong>identity matrix</strong>.</p>
+<h3 id="identity-matrix">Identity Matrix<a class="headerlink" href="#identity-matrix" title="Permanent link">&para;</a></h3>
+<div class="arithmatex">\[I = \begin{bmatrix} 1 &amp; 0 \\ 0 &amp; 1 \end{bmatrix} \quad \text{(for 2×2)}\]</div>
+<div class="arithmatex">\[I = \begin{bmatrix} 1 &amp; 0 &amp; 0 \\ 0 &amp; 1 &amp; 0 \\ 0 &amp; 0 &amp; 1 \end{bmatrix} \quad \text{(for 3×3)}\]</div>
+<p><strong>Property:</strong> <span class="arithmatex">\(AI = IA = A\)</span> for any matrix <span class="arithmatex">\(A\)</span></p>
+<hr />
+<h2 id="inverse-of-22-matrix">Inverse of 2×2 Matrix<a class="headerlink" href="#inverse-of-22-matrix" title="Permanent link">&para;</a></h2>
+<p>For <span class="arithmatex">\(A = \begin{bmatrix} a &amp; b \\ c &amp; d \end{bmatrix}\)</span>:</p>
+<div class="arithmatex">\[A^{-1} = \frac{1}{\det(A)} \begin{bmatrix} d &amp; -b \\ -c &amp; a \end{bmatrix}\]</div>
+<div class="arithmatex">\[A^{-1} = \frac{1}{ad - bc} \begin{bmatrix} d &amp; -b \\ -c &amp; a \end{bmatrix}\]</div>
+<h3 id="example_5">Example<a class="headerlink" href="#example_5" title="Permanent link">&para;</a></h3>
+<p>Find <span class="arithmatex">\(A^{-1}\)</span> for <span class="arithmatex">\(A = \begin{bmatrix} 2 &amp; 3 \\ 1 &amp; 4 \end{bmatrix}\)</span></p>
+<p><strong>Step 1:</strong> Compute determinant</p>
+<div class="arithmatex">\[\det(A) = (2)(4) - (3)(1) = 5\]</div>
+<p><strong>Step 2:</strong> Apply formula</p>
+<div class="arithmatex">\[A^{-1} = \frac{1}{5} \begin{bmatrix} 4 &amp; -3 \\ -1 &amp; 2 \end{bmatrix} = \begin{bmatrix} 4/5 &amp; -3/5 \\ -1/5 &amp; 2/5 \end{bmatrix}\]</div>
+<p><strong>Verification:</strong></p>
+<div class="arithmatex">\[AA^{-1} = \begin{bmatrix} 2 &amp; 3 \\ 1 &amp; 4 \end{bmatrix} \begin{bmatrix} 4/5 &amp; -3/5 \\ -1/5 &amp; 2/5 \end{bmatrix} = \begin{bmatrix} 1 &amp; 0 \\ 0 &amp; 1 \end{bmatrix} = I \quad \checkmark\]</div>
+<hr />
+<h2 id="solving-ax-b-using-the-inverse">Solving Ax = b Using the Inverse<a class="headerlink" href="#solving-ax-b-using-the-inverse" title="Permanent link">&para;</a></h2>
+<p>If <span class="arithmatex">\(A\)</span> is invertible, then:</p>
+<div class="arithmatex">\[A\vec{x} = \vec{b}\]</div>
+<div class="arithmatex">\[A^{-1}(A\vec{x}) = A^{-1}\vec{b}\]</div>
+<div class="arithmatex">\[(A^{-1}A)\vec{x} = A^{-1}\vec{b}\]</div>
+<div class="arithmatex">\[I\vec{x} = A^{-1}\vec{b}\]</div>
+<div class="arithmatex">\[\vec{x} = A^{-1}\vec{b}\]</div>
+<h3 id="example_6">Example<a class="headerlink" href="#example_6" title="Permanent link">&para;</a></h3>
+<p>Solve:</p>
+<div class="arithmatex">\[\begin{bmatrix} 2 &amp; 3 \\ 1 &amp; 4 \end{bmatrix} \begin{bmatrix} x \\ y \end{bmatrix} = \begin{bmatrix} 7 \\ 10 \end{bmatrix}\]</div>
+<p>We found <span class="arithmatex">\(A^{-1} = \begin{bmatrix} 4/5 &amp; -3/5 \\ -1/5 &amp; 2/5 \end{bmatrix}\)</span></p>
+<div class="arithmatex">\[\begin{bmatrix} x \\ y \end{bmatrix} = \begin{bmatrix} 4/5 &amp; -3/5 \\ -1/5 &amp; 2/5 \end{bmatrix} \begin{bmatrix} 7 \\ 10 \end{bmatrix}\]</div>
+<div class="arithmatex">\[= \begin{bmatrix} (4/5)(7) + (-3/5)(10) \\ (-1/5)(7) + (2/5)(10) \end{bmatrix}\]</div>
+<div class="arithmatex">\[= \begin{bmatrix} 28/5 - 30/5 \\ -7/5 + 20/5 \end{bmatrix} = \begin{bmatrix} -2/5 \\ 13/5 \end{bmatrix}\]</div>
+<p><strong>Solution:</strong> <span class="arithmatex">\(x = -\frac{2}{5}, \quad y = \frac{13}{5}\)</span></p>
+<hr />
+<h2 id="application-to-cryptography">Application to Cryptography<a class="headerlink" href="#application-to-cryptography" title="Permanent link">&para;</a></h2>
+<h3 id="the-hill-cipher">The Hill Cipher<a class="headerlink" href="#the-hill-cipher" title="Permanent link">&para;</a></h3>
+<p>The <strong>Hill cipher</strong> uses matrix multiplication to encrypt messages.</p>
+<pre class="mermaid"><code>flowchart LR
+    P(["Plaintext&lt;br&gt;vector P"]) --&gt; E["C = KP mod 26&lt;br&gt;Matrix multiply&lt;br&gt;with key K"]
+    E --&gt; C(["Ciphertext&lt;br&gt;vector C"])
+    C --&gt; D["P = K⁻¹C mod 26&lt;br&gt;Multiply by&lt;br&gt;inverse key"]
+    D --&gt; R(["Recovered&lt;br&gt;Plaintext P"])</code></pre>
+<p><strong>Encryption:</strong> <span class="arithmatex">\(C = KP \pmod{26}\)</span></p>
+<ul>
+<li><span class="arithmatex">\(P\)</span> = plaintext column vector (letters as numbers, A = 0)</li>
+<li><span class="arithmatex">\(K\)</span> = key matrix</li>
+<li><span class="arithmatex">\(C\)</span> = ciphertext column vector</li>
+</ul>
+<p><strong>Decryption:</strong> <span class="arithmatex">\(P = K^{-1}C \pmod{26}\)</span></p>
+<p>The inverse goes on the <strong>left</strong>, because <span class="arithmatex">\(K^{-1}C = K^{-1}KP = P\)</span>. (Writing <span class="arithmatex">\(CK^{-1}\)</span> is a common slip: with column vectors that product isn't even defined.)</p>
+<p><strong>Requirement:</strong> <span class="arithmatex">\(K\)</span> must be invertible <strong>mod 26</strong>, which happens exactly when</p>
+<div class="arithmatex">\[\gcd(\det(K), 26) = 1\]</div>
+<p>Since <span class="arithmatex">\(26 = 2 \times 13\)</span>, that means <span class="arithmatex">\(\det(K) \bmod 26\)</span> must be <strong>odd</strong> and <strong>not 13</strong>. Note that <span class="arithmatex">\(\det(K) \neq 0\)</span> is not enough on its own: a determinant of 2 is fine over the real numbers but useless mod 26.</p>
+<hr />
+<h2 id="matrix-inverse-mod-26">Matrix Inverse Mod 26<a class="headerlink" href="#matrix-inverse-mod-26" title="Permanent link">&para;</a></h2>
+<p>Over the real numbers we divide by <span class="arithmatex">\(\det(A)\)</span>. Mod 26 there is no division, so we <strong>multiply by the modular inverse</strong> of the determinant instead (see <a href="../modular-arithmetic/#modular-inverse">Modular Arithmetic</a>).</p>
+<p>For <span class="arithmatex">\(K = \begin{bmatrix} a &amp; b \\ c &amp; d \end{bmatrix}\)</span>:</p>
+<div class="arithmatex">\[K^{-1} \equiv (\det K)^{-1} \begin{bmatrix} d &amp; -b \\ -c &amp; a \end{bmatrix} \pmod{26}\]</div>
+<h3 id="example_7">Example<a class="headerlink" href="#example_7" title="Permanent link">&para;</a></h3>
+<p>Find <span class="arithmatex">\(K^{-1} \bmod 26\)</span> for <span class="arithmatex">\(K = \begin{bmatrix} 3 &amp; 3 \\ 2 &amp; 5 \end{bmatrix}\)</span> (the key used in <a href="../classical-ciphers/#hill-cipher">Classical Ciphers</a>).</p>
+<p><strong>Step 1:</strong> Determinant</p>
+<div class="arithmatex">\[\det(K) = (3)(5) - (3)(2) = 9\]</div>
+<p><span class="arithmatex">\(\gcd(9, 26) = 1\)</span>, so the inverse exists.</p>
+<p><strong>Step 2:</strong> Inverse of the determinant</p>
+<div class="arithmatex">\[9^{-1} \bmod 26 = 3 \quad \text{because } 9 \times 3 = 27 \equiv 1 \pmod{26}\]</div>
+<p><strong>Step 3:</strong> Swap <span class="arithmatex">\(a\)</span> and <span class="arithmatex">\(d\)</span>, negate <span class="arithmatex">\(b\)</span> and <span class="arithmatex">\(c\)</span>, reduce mod 26</p>
+<div class="arithmatex">\[\begin{bmatrix} 5 &amp; -3 \\ -2 &amp; 3 \end{bmatrix} \equiv \begin{bmatrix} 5 &amp; 23 \\ 24 &amp; 3 \end{bmatrix} \pmod{26}\]</div>
+<p><strong>Step 4:</strong> Multiply by <span class="arithmatex">\(3\)</span> and reduce</p>
+<div class="arithmatex">\[K^{-1} \equiv 3 \begin{bmatrix} 5 &amp; 23 \\ 24 &amp; 3 \end{bmatrix} = \begin{bmatrix} 15 &amp; 69 \\ 72 &amp; 9 \end{bmatrix} \equiv \begin{bmatrix} 15 &amp; 17 \\ 20 &amp; 9 \end{bmatrix} \pmod{26}\]</div>
+<p><strong>Check:</strong></p>
+<div class="arithmatex">\[KK^{-1} = \begin{bmatrix} 3 &amp; 3 \\ 2 &amp; 5 \end{bmatrix}\begin{bmatrix} 15 &amp; 17 \\ 20 &amp; 9 \end{bmatrix} = \begin{bmatrix} 105 &amp; 78 \\ 130 &amp; 79 \end{bmatrix} \equiv \begin{bmatrix} 1 &amp; 0 \\ 0 &amp; 1 \end{bmatrix} \pmod{26} \quad \checkmark\]</div>
+<h3 id="try-matinv">Try It: Inverse Mod 26<a class="headerlink" href="#try-matinv" title="Permanent link">&para;</a></h3>
+<div class="pad" data-tool="matinv"></div>
+
+<hr />
+<h2 id="key-takeaways">Key Takeaways<a class="headerlink" href="#key-takeaways" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Matrices organize information</strong> systematically</li>
+<li><strong>Determinant determines invertibility</strong> (crucial for encryption)</li>
+<li><strong>Matrix inverse enables decryption</strong> (reverse the encryption)</li>
+<li><strong>Order matters</strong> in matrix multiplication</li>
+<li><strong>Square matrices</strong> are needed for inverse operations</li>
+<li><strong>Mod 26</strong>, <span class="arithmatex">\(K\)</span> is invertible only when <span class="arithmatex">\(\gcd(\det K, 26) = 1\)</span></li>
+</ol>
+<hr />
+<h2 id="check-yourself">Check Yourself<a class="headerlink" href="#check-yourself" title="Permanent link">&para;</a></h2>
+<details class="question">
+<summary>Compute <span class="arithmatex">\(\begin{bmatrix} 1 &amp; 2 \\ 3 &amp; 4 \end{bmatrix}\begin{bmatrix} 5 &amp; 6 \\ 7 &amp; 8 \end{bmatrix}\)</span></summary>
+<p>Row × column for each entry:</p>
+<div class="arithmatex">\[\begin{bmatrix} 1(5)+2(7) &amp; 1(6)+2(8) \\ 3(5)+4(7) &amp; 3(6)+4(8) \end{bmatrix} = \begin{bmatrix} 19 &amp; 22 \\ 43 &amp; 50 \end{bmatrix}\]</div>
+</details>
+<details class="question">
+<summary>Can <span class="arithmatex">\(\begin{bmatrix} 2 &amp; 4 \\ 1 &amp; 3 \end{bmatrix}\)</span> be used as a Hill cipher key?</summary>
+<p>No. <span class="arithmatex">\(\det = 6 - 4 = 2\)</span>, and <span class="arithmatex">\(\gcd(2, 26) = 2 \neq 1\)</span>, so there is no inverse mod 26 and the message could not be decrypted. (Over the real numbers it <em>is</em> invertible, which is why checking <span class="arithmatex">\(\det \neq 0\)</span> is not enough.)</p>
+</details>
+<details class="question">
+<summary>Find <span class="arithmatex">\(K^{-1} \bmod 26\)</span> for <span class="arithmatex">\(K = \begin{bmatrix} 5 &amp; 8 \\ 17 &amp; 3 \end{bmatrix}\)</span></summary>
+<p><span class="arithmatex">\(\det K = 15 - 136 = -121 \equiv 9 \pmod{26}\)</span>, and <span class="arithmatex">\(9^{-1} \equiv 3\)</span>.</p>
+<div class="arithmatex">\[K^{-1} \equiv 3\begin{bmatrix} 3 &amp; -8 \\ -17 &amp; 5 \end{bmatrix} \equiv 3\begin{bmatrix} 3 &amp; 18 \\ 9 &amp; 5 \end{bmatrix} = \begin{bmatrix} 9 &amp; 54 \\ 27 &amp; 15 \end{bmatrix} \equiv \begin{bmatrix} 9 &amp; 2 \\ 1 &amp; 15 \end{bmatrix} \pmod{26}\]</div>
+</details>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href=".." class="md-footer__link md-footer__link--prev" aria-label="Previous: Home">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Home
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../modular-arithmetic/" class="md-footer__link md-footer__link--next" aria-label="Next: Modular Arithmetic &amp; GCD">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Modular Arithmetic & GCD
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Notes by Sabrina Haniff. Free to use, share and improve.
+    </div>
+  
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.footer", "navigation.top", "navigation.tracking", "search.highlight", "search.suggest", "content.code.copy", "toc.follow"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../javascripts/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+        <script src="../javascripts/tools.js"></script>
+      
+    
+  </body>
+</html>

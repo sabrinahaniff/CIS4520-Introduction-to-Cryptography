@@ -1,0 +1,2483 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Study notes for CIS*4520 Introduction to Cryptography at the University of Guelph, with worked examples and calculators for checking your working.">
+      
+      
+        <meta name="author" content="Sabrina Haniff">
+      
+      
+        <link rel="canonical" href="https://sabrinahaniff.github.io/CIS4520-Introduction-to-Cryptography/hash-functions/">
+      
+      
+        <link rel="prev" href="../diffie-hellman/">
+      
+      
+        <link rel="next" href="../signatures/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Hash Functions - CIS*4520 Cryptography Notes</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+      <link rel="stylesheet" href="../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&family=JetBrains+Mono:wght@400..700&family=Literata:ital,opsz,wght@0,7..72,400..700;1,7..72,400..700&display=swap">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1e2924" media="(prefers-color-scheme: dark)">
+
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#hash-functions" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="CIS*4520 Cryptography Notes" class="md-header__button md-logo" aria-label="CIS*4520 Cryptography Notes" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            CIS*4520 Cryptography Notes
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Hash Functions
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/sabrinahaniff/CIS4520-Introduction-to-Cryptography" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33s1.71.11 2.5.33c1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Source on GitHub
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="CIS*4520 Cryptography Notes" class="md-nav__button md-logo" aria-label="CIS*4520 Cryptography Notes" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    CIS*4520 Cryptography Notes
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/sabrinahaniff/CIS4520-Introduction-to-Cryptography" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33s1.71.11 2.5.33c1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Source on GitHub
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Foundations
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Foundations
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../matrix-algebra/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Matrix Algebra
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../modular-arithmetic/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Modular Arithmetic & GCD
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Classical Cryptography
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Classical Cryptography
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../classical-ciphers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Classical Ciphers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Symmetric Cryptography
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Symmetric Cryptography
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../aes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AES & Block Cipher Modes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Public Key Cryptography
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Public Key Cryptography
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../rsa/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    RSA Encryption
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../diffie-hellman/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Diffie-Hellman & Key Exchange
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Integrity & Authentication
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Integrity & Authentication
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hash Functions
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hash Functions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#what-is-a-hash-function" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What is a Hash Function?
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#properties-of-cryptographic-hash-functions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Properties of Cryptographic Hash Functions
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Properties of Cryptographic Hash Functions">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-deterministic" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Deterministic
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-fast-to-compute" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Fast to Compute
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-pre-image-resistance-one-way" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Pre-Image Resistance (One-Way)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4-second-pre-image-resistance-weak-collision-resistance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Second Pre-Image Resistance (Weak Collision Resistance)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#5-collision-resistance-strong-collision-resistance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Collision Resistance (Strong Collision Resistance)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#6-avalanche-effect" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Avalanche Effect
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#try-avalanche" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Try It: SHA-256 Avalanche
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#birthday-paradox-collision-attacks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Birthday Paradox &amp; Collision Attacks
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Birthday Paradox &amp; Collision Attacks">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-birthday-problem" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The Birthday Problem
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#birthday-attack-on-hash-functions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Birthday Attack on Hash Functions
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#common-hash-functions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Common Hash Functions
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Common Hash Functions">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#md5-message-digest-5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        MD5 (Message Digest 5)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#sha-1-secure-hash-algorithm-1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SHA-1 (Secure Hash Algorithm 1)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#sha-2-family" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SHA-2 Family
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#sha-3-keccak" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SHA-3 (Keccak)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#hash-function-structure" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Hash Function Structure
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Hash Function Structure">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#merkle-damgard-construction-sha-1-sha-2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Merkle-Damgård Construction (SHA-1, SHA-2)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#sponge-construction-sha-3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sponge Construction (SHA-3)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#applications-of-hash-functions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Applications of Hash Functions
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Applications of Hash Functions">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-data-integrity" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Data Integrity
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-password-storage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Password Storage
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-digital-signatures" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Digital Signatures
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4-proof-of-work-blockchain" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Proof of Work (Blockchain)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#5-commitment-schemes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Commitment Schemes
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#message-authentication-codes-mac" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Message Authentication Codes (MAC)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Message Authentication Codes (MAC)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#what-is-a-mac" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What is a MAC?
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#hmac-hash-based-mac" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        HMAC (Hash-based MAC)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#password-hashing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Password Hashing
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Password Hashing">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#bad-plain-hash" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        BAD: Plain Hash
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#better-hash-salt" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        BETTER: Hash + Salt
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#best-key-derivation-functions-kdf" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        BEST: Key Derivation Functions (KDF)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#attacks-on-hash-functions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Attacks on Hash Functions
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Attacks on Hash Functions">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-brute-force" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Brute Force
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-birthday-attack" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Birthday Attack
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-rainbow-tables" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Rainbow Tables
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4-length-extension-attack" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Length Extension Attack
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#choosing-a-hash-function" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Choosing a Hash Function
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Choosing a Hash Function">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#for-integritychecksums" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        For Integrity/Checksums:
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#for-digital-signatures" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        For Digital Signatures:
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#for-password-hashing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        For Password Hashing:
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#for-blockchainpow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        For Blockchain/PoW:
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#key-takeaways" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Key Takeaways
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#check-yourself" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Check Yourself
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../signatures/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Digital Signatures
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../exam-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Exam Sheet
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#what-is-a-hash-function" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What is a Hash Function?
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#properties-of-cryptographic-hash-functions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Properties of Cryptographic Hash Functions
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Properties of Cryptographic Hash Functions">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-deterministic" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Deterministic
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-fast-to-compute" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Fast to Compute
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-pre-image-resistance-one-way" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Pre-Image Resistance (One-Way)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4-second-pre-image-resistance-weak-collision-resistance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Second Pre-Image Resistance (Weak Collision Resistance)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#5-collision-resistance-strong-collision-resistance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Collision Resistance (Strong Collision Resistance)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#6-avalanche-effect" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Avalanche Effect
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#try-avalanche" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Try It: SHA-256 Avalanche
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#birthday-paradox-collision-attacks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Birthday Paradox &amp; Collision Attacks
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Birthday Paradox &amp; Collision Attacks">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-birthday-problem" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The Birthday Problem
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#birthday-attack-on-hash-functions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Birthday Attack on Hash Functions
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#common-hash-functions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Common Hash Functions
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Common Hash Functions">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#md5-message-digest-5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        MD5 (Message Digest 5)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#sha-1-secure-hash-algorithm-1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SHA-1 (Secure Hash Algorithm 1)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#sha-2-family" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SHA-2 Family
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#sha-3-keccak" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SHA-3 (Keccak)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#hash-function-structure" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Hash Function Structure
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Hash Function Structure">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#merkle-damgard-construction-sha-1-sha-2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Merkle-Damgård Construction (SHA-1, SHA-2)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#sponge-construction-sha-3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sponge Construction (SHA-3)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#applications-of-hash-functions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Applications of Hash Functions
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Applications of Hash Functions">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-data-integrity" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Data Integrity
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-password-storage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Password Storage
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-digital-signatures" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Digital Signatures
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4-proof-of-work-blockchain" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Proof of Work (Blockchain)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#5-commitment-schemes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Commitment Schemes
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#message-authentication-codes-mac" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Message Authentication Codes (MAC)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Message Authentication Codes (MAC)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#what-is-a-mac" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What is a MAC?
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#hmac-hash-based-mac" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        HMAC (Hash-based MAC)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#password-hashing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Password Hashing
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Password Hashing">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#bad-plain-hash" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        BAD: Plain Hash
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#better-hash-salt" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        BETTER: Hash + Salt
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#best-key-derivation-functions-kdf" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        BEST: Key Derivation Functions (KDF)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#attacks-on-hash-functions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Attacks on Hash Functions
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Attacks on Hash Functions">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-brute-force" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Brute Force
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-birthday-attack" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Birthday Attack
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-rainbow-tables" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Rainbow Tables
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4-length-extension-attack" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Length Extension Attack
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#choosing-a-hash-function" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Choosing a Hash Function
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Choosing a Hash Function">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#for-integritychecksums" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        For Integrity/Checksums:
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#for-digital-signatures" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        For Digital Signatures:
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#for-password-hashing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        For Password Hashing:
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#for-blockchainpow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        For Blockchain/PoW:
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#key-takeaways" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Key Takeaways
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#check-yourself" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Check Yourself
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 data-unit="7" id="hash-functions">Hash Functions<a class="headerlink" href="#hash-functions" title="Permanent link">&para;</a></h1>
+<h2 id="what-is-a-hash-function">What is a Hash Function?<a class="headerlink" href="#what-is-a-hash-function" title="Permanent link">&para;</a></h2>
+<p>A <strong>cryptographic hash function</strong> takes an input of arbitrary length and produces a <strong>fixed-size output</strong> (the hash or digest).</p>
+<pre class="mermaid"><code>flowchart LR
+    A(["Input&lt;br&gt;(any size)"]) --&gt; B["Hash&lt;br&gt;Function H(x)"]
+    B --&gt; C(["Output&lt;br&gt;(fixed size)"])
+    A2(["'Hello'"]) --&gt; B2["SHA-256"]
+    B2 --&gt; C2(["185f8db3..."])
+    A3(["'Hello World'"])  --&gt; B3["SHA-256"]
+    B3 --&gt; C3(["a591a6d4..."])</code></pre>
+<p><strong>Examples:</strong></p>
+<ul>
+<li>MD5: 128-bit output</li>
+<li>SHA-1: 160-bit output</li>
+<li>SHA-256: 256-bit output</li>
+<li>SHA-3: SHA3-224/256/384/512 have fixed outputs; the related SHAKE128/256 functions can produce output of any length</li>
+</ul>
+<hr />
+<h2 id="properties-of-cryptographic-hash-functions">Properties of Cryptographic Hash Functions<a class="headerlink" href="#properties-of-cryptographic-hash-functions" title="Permanent link">&para;</a></h2>
+<h3 id="1-deterministic">1. Deterministic<a class="headerlink" href="#1-deterministic" title="Permanent link">&para;</a></h3>
+<p>Same input <strong>always</strong> produces same output.</p>
+<div class="arithmatex">\[H(\text{&quot;Hello&quot;}) = \text{&quot;same hash every time&quot;}\]</div>
+<h3 id="2-fast-to-compute">2. Fast to Compute<a class="headerlink" href="#2-fast-to-compute" title="Permanent link">&para;</a></h3>
+<p>Should be efficient to compute hash for any input.</p>
+<h3 id="3-pre-image-resistance-one-way">3. Pre-Image Resistance (One-Way)<a class="headerlink" href="#3-pre-image-resistance-one-way" title="Permanent link">&para;</a></h3>
+<p>Given hash <span class="arithmatex">\(h\)</span>, it should be <strong>computationally infeasible</strong> to find any message <span class="arithmatex">\(m\)</span> such that:</p>
+<div class="arithmatex">\[H(m) = h\]</div>
+<p><strong>Analogy:</strong> Easy to scramble an egg, impossible to unscramble it.</p>
+<hr />
+<h3 id="4-second-pre-image-resistance-weak-collision-resistance">4. Second Pre-Image Resistance (Weak Collision Resistance)<a class="headerlink" href="#4-second-pre-image-resistance-weak-collision-resistance" title="Permanent link">&para;</a></h3>
+<p>Given message <span class="arithmatex">\(m_1\)</span>, it should be infeasible to find a different message <span class="arithmatex">\(m_2\)</span> such that:</p>
+<div class="arithmatex">\[H(m_1) = H(m_2)\]</div>
+<p><strong>Prevents:</strong> Attacker finding alternative message with same hash.</p>
+<hr />
+<h3 id="5-collision-resistance-strong-collision-resistance">5. Collision Resistance (Strong Collision Resistance)<a class="headerlink" href="#5-collision-resistance-strong-collision-resistance" title="Permanent link">&para;</a></h3>
+<p>It should be infeasible to find <strong>any two</strong> different messages <span class="arithmatex">\(m_1\)</span> and <span class="arithmatex">\(m_2\)</span> such that:</p>
+<div class="arithmatex">\[H(m_1) = H(m_2)\]</div>
+<p><strong>Prevents:</strong> Attacker creating two messages with same hash.</p>
+<hr />
+<h3 id="6-avalanche-effect">6. Avalanche Effect<a class="headerlink" href="#6-avalanche-effect" title="Permanent link">&para;</a></h3>
+<p>Changing <strong>one bit</strong> in the input should change <strong>approximately half</strong> the output bits.</p>
+<p><strong>Example:</strong> "Hello" and "hello" differ in exactly <strong>one bit</strong> (<code>H</code> is <code>01001000</code>, <code>h</code> is <code>01101000</code>). Their SHA-256 hashes:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>SHA-256("Hello") = 185f8db32271fe25f561a6fc938b2e264306ec304eda518007d1764826381969
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>SHA-256("hello") = 2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824
+</code></pre></div>
+<p>125 of the 256 output bits are different, close to the ideal half.</p>
+<h3 id="try-avalanche">Try It: SHA-256 Avalanche<a class="headerlink" href="#try-avalanche" title="Permanent link">&para;</a></h3>
+<p>Type two inputs and see which output bits flip. This runs real SHA-256 in your browser.</p>
+<div class="pad" data-tool="avalanche"></div>
+
+<hr />
+<h2 id="birthday-paradox-collision-attacks">Birthday Paradox &amp; Collision Attacks<a class="headerlink" href="#birthday-paradox-collision-attacks" title="Permanent link">&para;</a></h2>
+<h3 id="the-birthday-problem">The Birthday Problem<a class="headerlink" href="#the-birthday-problem" title="Permanent link">&para;</a></h3>
+<p>In a room of 23 people, there's a 50% chance two share a birthday.</p>
+<p><strong>Why?</strong> We're looking for <strong>any collision</strong>, not a specific match.</p>
+<h3 id="birthday-attack-on-hash-functions">Birthday Attack on Hash Functions<a class="headerlink" href="#birthday-attack-on-hash-functions" title="Permanent link">&para;</a></h3>
+<p>For an <span class="arithmatex">\(n\)</span>-bit hash:</p>
+<ul>
+<li><strong>Brute force pre-image:</strong> <span class="arithmatex">\(2^n\)</span> attempts</li>
+<li><strong>Find collision:</strong> <span class="arithmatex">\(2^{n/2}\)</span> attempts (much easier!)</li>
+</ul>
+<p><strong>Example:</strong> SHA-256 (256 bits)</p>
+<ul>
+<li>Pre-image attack: <span class="arithmatex">\(2^{256}\)</span> attempts</li>
+<li>Collision attack: <span class="arithmatex">\(2^{128}\)</span> attempts</li>
+</ul>
+<p><strong>Implication:</strong> Hash must be twice as long as desired security level.</p>
+<p><strong>Where <span class="arithmatex">\(2^{n/2}\)</span> comes from:</strong> after hashing <span class="arithmatex">\(k\)</span> random messages there are about <span class="arithmatex">\(k^2/2\)</span> pairs, and each pair collides with probability <span class="arithmatex">\(2^{-n}\)</span>. The chance of some collision is roughly <span class="arithmatex">\(k^2 / 2^{n+1}\)</span>, which reaches about <span class="arithmatex">\(\tfrac12\)</span> when <span class="arithmatex">\(k \approx 2^{n/2}\)</span>. (For birthdays: 23 people make 253 pairs, which is why 23 is enough out of 365 days.)</p>
+<hr />
+<h2 id="common-hash-functions">Common Hash Functions<a class="headerlink" href="#common-hash-functions" title="Permanent link">&para;</a></h2>
+<h3 id="md5-message-digest-5">MD5 (Message Digest 5)<a class="headerlink" href="#md5-message-digest-5" title="Permanent link">&para;</a></h3>
+<p><strong>Output:</strong> 128 bits  </p>
+<div class="admonition danger">
+<p class="admonition-title">BROKEN — Do not use!</p>
+<p>Collisions found in 2004. Can generate collisions in seconds.</p>
+</div>
+<p><strong>Still used for:</strong> Checksums (non-security), legacy systems</p>
+<hr />
+<h3 id="sha-1-secure-hash-algorithm-1">SHA-1 (Secure Hash Algorithm 1)<a class="headerlink" href="#sha-1-secure-hash-algorithm-1" title="Permanent link">&para;</a></h3>
+<p><strong>Output:</strong> 160 bits  </p>
+<div class="admonition warning">
+<p class="admonition-title">DEPRECATED — Phase out!</p>
+<p>Practical collision demonstrated in 2017 (Google's SHAttered attack).</p>
+</div>
+<p><strong>Transition:</strong> Move to SHA-2 or SHA-3</p>
+<hr />
+<h3 id="sha-2-family">SHA-2 Family<a class="headerlink" href="#sha-2-family" title="Permanent link">&para;</a></h3>
+<p><strong>Variants:</strong></p>
+<ul>
+<li>SHA-224: 224 bits</li>
+<li><strong>SHA-256</strong>: 256 bits (most common)</li>
+<li>SHA-384: 384 bits</li>
+<li>SHA-512: 512 bits</li>
+</ul>
+<div class="admonition success">
+<p class="admonition-title">SECURE — Widely used</p>
+</div>
+<p><strong>Structure:</strong> Merkle-Damgård construction</p>
+<p><strong>Applications:</strong></p>
+<ul>
+<li>Bitcoin/blockchain</li>
+<li>TLS/SSL certificates</li>
+<li>Digital signatures</li>
+<li>Building block inside password KDFs like PBKDF2 (never plain SHA-256 on its own, see <a href="#password-hashing">Password Hashing</a>)</li>
+</ul>
+<hr />
+<h3 id="sha-3-keccak">SHA-3 (Keccak)<a class="headerlink" href="#sha-3-keccak" title="Permanent link">&para;</a></h3>
+<p><strong>Output:</strong> 224, 256, 384 or 512 bits (and the SHAKE variants give any length)  </p>
+<div class="admonition success">
+<p class="admonition-title">SECURE — Newest standard</p>
+</div>
+<p><strong>Structure:</strong> Sponge construction (different from SHA-2)</p>
+<p><strong>Note:</strong> SHA-3 is <strong>not</strong> a replacement for SHA-2, it's an alternative.</p>
+<hr />
+<h2 id="hash-function-structure">Hash Function Structure<a class="headerlink" href="#hash-function-structure" title="Permanent link">&para;</a></h2>
+<h3 id="merkle-damgard-construction-sha-1-sha-2">Merkle-Damgård Construction (SHA-1, SHA-2)<a class="headerlink" href="#merkle-damgard-construction-sha-1-sha-2" title="Permanent link">&para;</a></h3>
+<pre class="mermaid"><code>flowchart LR
+    M["Message"] --&gt; P["Padding&lt;br&gt;+ length"]
+    P --&gt; B1["Block 1"]
+    P --&gt; B2["Block 2"]
+    P --&gt; B3["Block 3"]
+
+    IV(["IV"]) --&gt; C1["Compress"]
+    B1 --&gt; C1
+    C1 --&gt; C2["Compress"]
+    B2 --&gt; C2
+    C2 --&gt; C3["Compress"]
+    B3 --&gt; C3
+    C3 --&gt; H(["Hash"])</code></pre>
+<p><strong>Vulnerability:</strong> Length extension attacks</p>
+<hr />
+<h3 id="sponge-construction-sha-3">Sponge Construction (SHA-3)<a class="headerlink" href="#sponge-construction-sha-3" title="Permanent link">&para;</a></h3>
+<pre class="mermaid"><code>flowchart LR
+    subgraph Absorbing
+        B1["Block 1"] --&gt; A1["Absorb&lt;br&gt;+ Permute"]
+        B2["Block 2"] --&gt; A2["Absorb&lt;br&gt;+ Permute"]
+        B3["Block 3"] --&gt; A3["Absorb&lt;br&gt;+ Permute"]
+        A1 --&gt; A2 --&gt; A3
+    end
+    subgraph Squeezing
+        A3 --&gt; S1["Squeeze"]
+        S1 --&gt; H(["Hash Output"])
+    end</code></pre>
+<p><strong>Advantage:</strong> No length extension attacks</p>
+<hr />
+<h2 id="applications-of-hash-functions">Applications of Hash Functions<a class="headerlink" href="#applications-of-hash-functions" title="Permanent link">&para;</a></h2>
+<h3 id="1-data-integrity">1. Data Integrity<a class="headerlink" href="#1-data-integrity" title="Permanent link">&para;</a></h3>
+<p>Verify files haven't been modified.</p>
+<p><strong>Example:</strong> Download verification</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Publisher provides: file.zip + SHA-256 hash</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>$<span class="w"> </span>sha256sum<span class="w"> </span>file.zip
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>9f86d081...<span class="w">  </span>file.zip
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c1"># Compare with published hash</span>
+</code></pre></div>
+<p>A hash only helps if you get it from somewhere the attacker can't also change. If the file and its hash sit on the same compromised server, the attacker just replaces both. (That's where signatures come in.)</p>
+<hr />
+<h3 id="2-password-storage">2. Password Storage<a class="headerlink" href="#2-password-storage" title="Permanent link">&para;</a></h3>
+<p><strong>NEVER store passwords in plaintext!</strong></p>
+<p>Store <span class="arithmatex">\(H(\text{password})\)</span> instead.</p>
+<p><strong>Login verification:</strong></p>
+<ol>
+<li>User enters password</li>
+<li>Compute <span class="arithmatex">\(H(\text{password})\)</span></li>
+<li>Compare with stored hash</li>
+</ol>
+<p><strong>Problem:</strong> Rainbow tables (pre-computed hashes)</p>
+<p><strong>Solution:</strong> Add <strong>salt</strong> (random value)</p>
+<div class="arithmatex">\[H(\text{password} || \text{salt})\]</div>
+<hr />
+<h3 id="3-digital-signatures">3. Digital Signatures<a class="headerlink" href="#3-digital-signatures" title="Permanent link">&para;</a></h3>
+<p>Sign the <strong>hash</strong> of a message, not the message itself.</p>
+<div class="arithmatex">\[\text{Signature} = \text{Sign}(H(\text{message}))\]</div>
+<p><strong>Why?</strong></p>
+<ul>
+<li>Faster (hash is small)</li>
+<li>RSA can only sign limited data</li>
+<li>Ensures integrity</li>
+</ul>
+<hr />
+<h3 id="4-proof-of-work-blockchain">4. Proof of Work (Blockchain)<a class="headerlink" href="#4-proof-of-work-blockchain" title="Permanent link">&para;</a></h3>
+<p>Find input such that hash has specific properties.</p>
+<p><strong>Bitcoin mining:</strong> Find nonce such that:</p>
+<div class="arithmatex">\[H(\text{block} || \text{nonce}) &lt; \text{target}\]</div>
+<p>A hash below the target starts with a certain number of zero bits. Bitcoin uses SHA-256 applied twice: <span class="arithmatex">\(H(x) = \text{SHA-256}(\text{SHA-256}(x))\)</span>.</p>
+<hr />
+<h3 id="5-commitment-schemes">5. Commitment Schemes<a class="headerlink" href="#5-commitment-schemes" title="Permanent link">&para;</a></h3>
+<p>Commit to a value without revealing it.</p>
+<p><strong>Process:</strong></p>
+<ol>
+<li><strong>Commit:</strong> Publish <span class="arithmatex">\(H(\text{value} || \text{nonce})\)</span></li>
+<li><strong>Reveal:</strong> Show value and nonce</li>
+<li><strong>Verify:</strong> Others compute hash to confirm</li>
+</ol>
+<hr />
+<h2 id="message-authentication-codes-mac">Message Authentication Codes (MAC)<a class="headerlink" href="#message-authentication-codes-mac" title="Permanent link">&para;</a></h2>
+<h3 id="what-is-a-mac">What is a MAC?<a class="headerlink" href="#what-is-a-mac" title="Permanent link">&para;</a></h3>
+<p>A short <strong>tag</strong> computed from the message and a <strong>secret key</strong>. It ensures the message came from someone with the key and wasn't changed. HMAC builds one from a hash function; others are built from block ciphers (CMAC, or the GHASH tag inside AES-GCM).</p>
+<div class="arithmatex">\[\text{MAC}_K(m) = \text{tag}\]</div>
+<p><strong>Properties:</strong></p>
+<ul>
+<li>Requires secret key</li>
+<li>Provides <strong>authentication</strong> and <strong>integrity</strong></li>
+<li>Does NOT provide confidentiality</li>
+<li>Does NOT provide <strong>non-repudiation</strong>: both sides know the key, so either could have made the tag (signatures fix this)</li>
+</ul>
+<hr />
+<h3 id="hmac-hash-based-mac">HMAC (Hash-based MAC)<a class="headerlink" href="#hmac-hash-based-mac" title="Permanent link">&para;</a></h3>
+<pre class="mermaid"><code>flowchart LR
+    K["Secret Key K"] --&gt; IP["K ⊕ ipad"]
+    K --&gt; OP["K ⊕ opad"]
+    M["Message m"] --&gt; IP
+    IP --&gt; H1["Hash"]
+    H1 --&gt; OP
+    OP --&gt; H2["Hash"]
+    H2 --&gt; T(["HMAC Tag"])</code></pre>
+<div class="arithmatex">\[\text{HMAC}_K(m) = H((K \oplus \text{opad}) \| H((K \oplus \text{ipad}) \| m))\]</div>
+<p><strong>Why two hashes?</strong></p>
+<ul>
+<li>Prevents length extension attacks</li>
+<li>Stronger security proof</li>
+</ul>
+<hr />
+<h2 id="password-hashing">Password Hashing<a class="headerlink" href="#password-hashing" title="Permanent link">&para;</a></h2>
+<h3 id="bad-plain-hash">BAD: Plain Hash<a class="headerlink" href="#bad-plain-hash" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># DON'T DO THIS!</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">password_hash</span> <span class="o">=</span> <span class="n">sha256</span><span class="p">(</span><span class="n">password</span><span class="p">)</span>
+</code></pre></div>
+<p><strong>Problems:</strong></p>
+<ul>
+<li>Rainbow tables</li>
+<li>Same password → same hash</li>
+<li>Too fast (GPUs can try billions/second)</li>
+</ul>
+<hr />
+<h3 id="better-hash-salt">BETTER: Hash + Salt<a class="headerlink" href="#better-hash-salt" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">salt</span> <span class="o">=</span> <span class="n">random_bytes</span><span class="p">(</span><span class="mi">16</span><span class="p">)</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">password_hash</span> <span class="o">=</span> <span class="n">sha256</span><span class="p">(</span><span class="n">password</span> <span class="o">+</span> <span class="n">salt</span><span class="p">)</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="c1"># Store: salt + password_hash</span>
+</code></pre></div>
+<p><strong>Improvements:</strong></p>
+<ul>
+<li>Each user has different salt</li>
+<li>Rainbow tables won't work</li>
+<li>Still too fast</li>
+</ul>
+<hr />
+<h3 id="best-key-derivation-functions-kdf">BEST: Key Derivation Functions (KDF)<a class="headerlink" href="#best-key-derivation-functions-kdf" title="Permanent link">&para;</a></h3>
+<p>Use functions <strong>designed</strong> for password hashing:</p>
+<p><strong>bcrypt:</strong></p>
+<ul>
+<li>Adjustable work factor</li>
+<li>Built-in salt</li>
+<li>Slow by design</li>
+</ul>
+<p><strong>scrypt:</strong></p>
+<ul>
+<li>Memory-hard (GPU-resistant)</li>
+<li>Configurable parameters</li>
+</ul>
+<p><strong>Argon2:</strong></p>
+<ul>
+<li>Winner of Password Hashing Competition (2015)</li>
+<li>Memory-hard</li>
+<li>Use the <strong>Argon2id</strong> variant: it mixes the side-channel resistance of Argon2i with the GPU resistance of Argon2d</li>
+<li>Recommended for new systems</li>
+</ul>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">argon2</span>  <span class="c1"># pip install argon2-cffi</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="n">hasher</span> <span class="o">=</span> <span class="n">argon2</span><span class="o">.</span><span class="n">PasswordHasher</span><span class="p">()</span>          <span class="c1"># Argon2id with a random salt</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="n">stored</span> <span class="o">=</span> <span class="n">hasher</span><span class="o">.</span><span class="n">hash</span><span class="p">(</span><span class="s2">"my_password"</span><span class="p">)</span>       <span class="c1"># salt + parameters are stored inside the string</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="c1"># Verify</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="n">hasher</span><span class="o">.</span><span class="n">verify</span><span class="p">(</span><span class="n">stored</span><span class="p">,</span> <span class="s2">"my_password"</span><span class="p">)</span>      <span class="c1"># True; raises VerifyMismatchError if wrong</span>
+</code></pre></div>
+<hr />
+<h2 id="attacks-on-hash-functions">Attacks on Hash Functions<a class="headerlink" href="#attacks-on-hash-functions" title="Permanent link">&para;</a></h2>
+<h3 id="1-brute-force">1. Brute Force<a class="headerlink" href="#1-brute-force" title="Permanent link">&para;</a></h3>
+<p>Try random inputs until hash matches.</p>
+<p><strong>Defense:</strong> Use long hash (256+ bits)</p>
+<hr />
+<h3 id="2-birthday-attack">2. Birthday Attack<a class="headerlink" href="#2-birthday-attack" title="Permanent link">&para;</a></h3>
+<p>Find any collision (easier than pre-image).</p>
+<p><strong>Complexity:</strong> <span class="arithmatex">\(O(2^{n/2})\)</span> for <span class="arithmatex">\(n\)</span>-bit hash</p>
+<p><strong>Defense:</strong> Hash must be 2× desired security level</p>
+<hr />
+<h3 id="3-rainbow-tables">3. Rainbow Tables<a class="headerlink" href="#3-rainbow-tables" title="Permanent link">&para;</a></h3>
+<p>Pre-computed hash tables.</p>
+<p><strong>Defense:</strong> Use salts (makes tables impractical)</p>
+<hr />
+<h3 id="4-length-extension-attack">4. Length Extension Attack<a class="headerlink" href="#4-length-extension-attack" title="Permanent link">&para;</a></h3>
+<p>For Merkle-Damgård hashes, given <span class="arithmatex">\(H(m)\)</span> and the <strong>length</strong> of <span class="arithmatex">\(m\)</span>, an attacker can compute <span class="arithmatex">\(H(m \| \text{pad} \| m')\)</span> without knowing <span class="arithmatex">\(m\)</span>. The hash output <em>is</em> the internal state, so the attacker just keeps hashing from there.</p>
+<p><strong>Why it matters:</strong> a homemade MAC like <span class="arithmatex">\(H(K \| m)\)</span> is forgeable: from a valid tag the attacker can make a valid tag for a longer message.</p>
+<p><strong>Vulnerable:</strong> MD5, SHA-1, SHA-256, SHA-512 (truncated versions like SHA-384 and SHA-512/256 are not)</p>
+<p><strong>Defense:</strong> Use HMAC or SHA-3</p>
+<hr />
+<h2 id="choosing-a-hash-function">Choosing a Hash Function<a class="headerlink" href="#choosing-a-hash-function" title="Permanent link">&para;</a></h2>
+<h3 id="for-integritychecksums">For Integrity/Checksums:<a class="headerlink" href="#for-integritychecksums" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>SHA-256</strong> (industry standard)</li>
+<li>SHA-3 (alternative)</li>
+</ul>
+<h3 id="for-digital-signatures">For Digital Signatures:<a class="headerlink" href="#for-digital-signatures" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>SHA-256</strong> or SHA-512</li>
+<li>Match hash strength to signature key strength</li>
+</ul>
+<h3 id="for-password-hashing">For Password Hashing:<a class="headerlink" href="#for-password-hashing" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Argon2id</strong> (best)</li>
+<li>bcrypt (good)</li>
+<li>scrypt (good)</li>
+<li><strong>NEVER</strong> use MD5, SHA-1, or plain SHA-256</li>
+</ul>
+<h3 id="for-blockchainpow">For Blockchain/PoW:<a class="headerlink" href="#for-blockchainpow" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>SHA-256</strong> (Bitcoin)</li>
+<li>Others use various algorithms</li>
+</ul>
+<hr />
+<h2 id="key-takeaways">Key Takeaways<a class="headerlink" href="#key-takeaways" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Hash functions</strong> are one-way, fixed-size outputs</li>
+<li><strong>Three main properties:</strong> pre-image resistance, second pre-image resistance, collision resistance</li>
+<li><strong>MD5 and SHA-1 are broken</strong> - don't use for security</li>
+<li><strong>SHA-256 is the standard</strong> for most applications</li>
+<li><strong>Birthday attack</strong> makes collisions easier (<span class="arithmatex">\(2^{n/2}\)</span> vs <span class="arithmatex">\(2^n\)</span>)</li>
+<li><strong>Use salts</strong> for password storage</li>
+<li><strong>Use KDFs</strong> (Argon2, bcrypt) not plain hashes for passwords</li>
+<li><strong>HMAC</strong> provides authenticated integrity</li>
+</ol>
+<hr />
+<h2 id="check-yourself">Check Yourself<a class="headerlink" href="#check-yourself" title="Permanent link">&para;</a></h2>
+<details class="question">
+<summary>Roughly how many hashes until you expect a collision in a 64-bit hash?</summary>
+<p>About <span class="arithmatex">\(2^{64/2} = 2^{32}\)</span>, around 4.3 billion. That's easy for a modern computer, which is why 64-bit hashes are useless for security.</p>
+</details>
+<details class="question">
+<summary>Which property does password storage rely on, and which do digital signatures rely on?</summary>
+<p>Password storage relies mainly on <strong>pre-image resistance</strong>: from the stored hash you shouldn't be able to find the password. Signatures rely on <strong>collision resistance</strong>: if an attacker could find <span class="arithmatex">\(m_1 \neq m_2\)</span> with <span class="arithmatex">\(H(m_1) = H(m_2)\)</span>, a signature on one would also be valid for the other.</p>
+</details>
+<details class="question">
+<summary>Two users both pick the password summer2024. With salts, do their stored hashes match?</summary>
+<p>No. Each user gets a different random salt, so <span class="arithmatex">\(H(\text{summer2024} \| s_1) \neq H(\text{summer2024} \| s_2)\)</span>. An attacker can't spot shared passwords, and a precomputed table would need a separate copy for every possible salt.</p>
+</details>
+<details class="question">
+<summary>Why is <span class="arithmatex">\(H(K \| m)\)</span> a bad MAC with SHA-256, but HMAC-SHA-256 is fine?</summary>
+<p>SHA-256 is Merkle-Damgård, so from <span class="arithmatex">\(H(K \| m)\)</span> an attacker can compute <span class="arithmatex">\(H(K \| m \| \text{pad} \| m')\)</span> without knowing <span class="arithmatex">\(K\)</span>: a forged tag on a longer message. HMAC hashes twice with the key mixed in on the outside, so the final output isn't an internal state the attacker can continue from.</p>
+</details>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../diffie-hellman/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Diffie-Hellman &amp; Key Exchange">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Diffie-Hellman & Key Exchange
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../signatures/" class="md-footer__link md-footer__link--next" aria-label="Next: Digital Signatures">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Digital Signatures
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Notes by Sabrina Haniff. Free to use, share and improve.
+    </div>
+  
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.footer", "navigation.top", "navigation.tracking", "search.highlight", "search.suggest", "content.code.copy", "toc.follow"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../javascripts/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+        <script src="../javascripts/tools.js"></script>
+      
+    
+  </body>
+</html>
